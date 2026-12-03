@@ -210,6 +210,7 @@
     drawPilotPointsAfterMap();
   }
   function drawPilotPointsAfterMap(){drawAdminPoints();}
+  window.amRefreshAdminTerritory=()=>{if(document.body.classList.contains("am-admin-mode")){showPilotRiver();drawAdminPoints();}};
   window.amOpenAdminTerritory=openAdminTerritory;
   mapPanel.querySelector("#am-tp-close").onclick=()=>{document.body.classList.remove("am-admin-mode");mapPanel.style.display="";};
   mapPanel.querySelectorAll("[data-am-tab]").forEach(b=>b.onclick=()=>{mapPanelTab=b.dataset.amTab;renderMapPanel();});
@@ -363,7 +364,7 @@
   }
   function showPilotRiver() {
     const matches=pilotRiverMatches();
-    if(!matches.length){alert("Río del Medio no está disponible en el catálogo hidrográfico cargado. No se dibujará una geometría aproximada.");return;}
+    if(!matches.length){if(!document.body.classList.contains("am-admin-mode"))alert("Río del Medio no está disponible en el catálogo hidrográfico cargado. No se dibujará una geometría aproximada.");return;}
     pilotLayers();pilotRiverLayer.clearLayers();
     matches.forEach(w=>L.geoJSON({type:"FeatureCollection",features:w.features},{style:{color:"#39b9d2",weight:5,opacity:.95}}).bindPopup("<b>Río del Medio</b><br>Geometría hidrográfica de referencia · DGA").addTo(pilotRiverLayer));
     const bounds=pilotRiverLayer.getBounds();if(bounds.isValid())map.fitBounds(bounds,{padding:[55,55],maxZoom:13});
