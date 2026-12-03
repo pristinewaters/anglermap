@@ -4,7 +4,7 @@ Plataforma cartográfica de exploración para pesca recreativa en la Región de 
 
 ## Demo pública
 
-https://pristinewaters.github.io/anglermap/
+https://pristinewaters.github.io/anglermap/?profile=admin
 
 ## Modelo de plataforma y arquitectura funcional
 
