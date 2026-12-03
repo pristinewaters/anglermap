@@ -625,8 +625,9 @@ function amRoadSurface(tags){
  return "unknown";
 }
 function amIsY450(tags){
- const identifiers=[tags.ref,tags.name,tags["official_name"],tags["alt_name"],tags["name:es"],tags.description].filter(Boolean).join(" ").toUpperCase();
- return /Y\\s*[-–]?\\s*450/.test(identifiers)||/CRUCE RUTA 9 N?\\s*[-–]\\s*LAS NIEVES/.test(identifiers);
+ const identifiers=[tags.ref,tags.name,tags["official_name"],tags["alt_name"],tags["name:es"],tags.description,tags.network,tags.route].filter(Boolean).join(" ").toUpperCase();
+ const normalized=identifiers.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Z0-9]/g,"");
+ return normalized.includes("Y450")||normalized.includes("RUTA9LASNIEVES")||normalized.includes("CRUCERUTA9LASNIEVES");
 }
 function amRoadStyle(tags){
  const surface=amRoadSurface(tags);
@@ -659,7 +660,7 @@ async function loadOsianaRoads(){
     const name=p.name||p.ref||"Camino sin nombre";
     layer.bindPopup("<strong>"+amSafeText(name)+"</strong><br>"+amSafeText(surfaceLabel)+(p.ref?"<br>Ruta: "+amSafeText(p.ref):"")+"<br><small>Geometría OpenStreetMap · clasificación según etiqueta de superficie disponible</small>");
     if(ref.replace(/\s+/g,"").includes("Y-450")){
-     layer.setStyle({color:"#ff563f",weight:7,opacity:1});
+     layer.setStyle({color:"#ff3b20",weight:10,opacity:1,lineCap:"round",lineJoin:"round"});\n      if(layer.bringToFront)layer.bringToFront();
      const mid=f.geometry.coordinates[Math.floor(f.geometry.coordinates.length/2)];
      if(mid){L.marker([mid[1],mid[0]],{interactive:true,icon:L.divIcon({className:"am-road-label-wrap",html:'<span class="am-road-label">RUTA Y-450</span>',iconSize:[100,22],iconAnchor:[50,11]})}).addTo(osianaRoadsLayer);}
     }
