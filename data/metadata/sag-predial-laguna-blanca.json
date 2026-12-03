@@ -1,0 +1,32 @@
+{
+  "dataset": "Red Predial de la Región de Magallanes",
+  "provider": "Servicio Agrícola y Ganadero (SAG)",
+  "input_file": "predios_magallanes.kmz",
+  "input_sha256": "3f5e57f39cf62ace9eb0ceeebe69754c5996d4360e44b7b2e6225712d606aa6e",
+  "input_format": "KMZ containing doc.kml",
+  "source_reference": "SAG request 95826290",
+  "source_scale": "1:50.000",
+  "source_update": "1996; 2004 for Primavera, Torres del Paine and San Gregorio",
+  "source_note": "Cartografía de carácter referencial. No acredita propiedad, deslindes legales ni derechos de acceso.",
+  "crs_input": "EPSG:4326 (KML/WGS84)",
+  "features": 7116,
+  "polygon_parts": 7222,
+  "vertices_original": 1009090,
+  "invalid_geometries_original": 8,
+  "invalid_geometries_after_repair": 0,
+  "exact_duplicate_geometries_flagged": 100,
+  "records_missing_rol": 5433,
+  "records_missing_comuna": 14,
+  "web_simplification": "5 metres in EPSG:6933, preserve_topology=True; output EPSG:4326",
+  "important": "Exact duplicate geometries and duplicate cadastral roles are flagged, not automatically removed.",
+  "exact_duplicate_geometry_records_flagged": 100,
+  "distinct_exact_duplicate_geometries": 39,
+  "records_with_repeated_rol_flagged": 464,
+  "area_comparison_abs_percent_median": 0.19229792786682884,
+  "area_comparison_abs_percent_max": 0.5087282350235052,
+  "area_comparison_records_over_1_percent": 0,
+  "web_simplification_alternatives": [
+    "5 m",
+    "15 m"
+  ]
+}
