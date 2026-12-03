@@ -28,5 +28,13 @@
   "web_simplification_alternatives": [
     "5 m",
     "15 m"
-  ]
+  ],
+  "pilot_subset": {
+    "commune": "LAGUNA BLANCA",
+    "features": 80,
+    "source_layer": "data/sag/laguna_blanca_reference.geojson",
+    "coordinate_precision": "5 decimal places",
+    "source_geometry_simplification": "5 metres, topology-preserving, EPSG:6933 before conversion to EPSG:4326"
+  },
+  "required_attribution": "Red Predial de la Región de Magallanes, información de carácter referencial que se compone de la información generada a través de SIGREL año 1996, teniendo una actualización en el año 2004, para las comunas de Torres del Paine, San Gregorio y Primavera, realizada por SAG en el marco del Programa “Protección y Recuperación de Pastizales de la XII Región”, Proyecto FNDR - SAG XII Región de Magallanes y Antártica Chilena: “Protección y Recuperación de Pastizales XII Región” BIP N°20105466-0, entre los años 2003 y 2004."
 }
