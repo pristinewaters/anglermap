@@ -91,3 +91,22 @@ El workflow descarga, valida y publica los tres GeoJSON y sus metadatos. Una cap
 - [Estudios e informes técnicos DGA](https://dga.mop.gob.cl/servicios-de-informacion/catastro-publico-de-aguas/).
 
 Los listados y documentos se pueden utilizar para contrastar nombres o detectar omisiones, sin convertir menciones textuales en geometrías inventadas.
+
+
+## 4. Red predial SAG · Laguna Blanca (referencia)
+
+Archivo: `data/sag/laguna_blanca_reference.geojson`
+
+- Fuente: Servicio Agrícola y Ganadero (SAG), Red Predial de la Región de Magallanes.
+- Subconjunto: 80 polígonos cuya comuna de origen es `LAGUNA BLANCA`.
+- Escala de origen: 1:50.000.
+- Sistema de coordenadas de salida: EPSG:4326.
+- Geometrías: derivadas de la versión web simplificada a 5 metros con preservación de topología.
+- Atributos publicados: identificador de la feature, comuna, ROL (cuando existe) y superficie informada por SAG.
+- Estado: capa de referencia, no una delimitación legal ni un certificado de dominio.
+
+La administradora puede declarar qué predios están asociados al área bajo su gestión. Esa declaración se guarda localmente en esta versión y no altera los polígonos. No acredita propiedad, titularidad, deslindes, servidumbres ni derechos de acceso. Las correcciones y modificaciones geométricas corresponden exclusivamente al equipo AnglerMap.
+
+**Atribución obligatoria SAG:**
+
+> Red Predial de la Región de Magallanes, información de carácter referencial que se compone de la información generada a través de SIGREL año 1996, teniendo una actualización en el año 2004, para las comunas de Torres del Paine, San Gregorio y Primavera, realizada por SAG en el marco del Programa “Protección y Recuperación de Pastizales de la XII Región”, Proyecto FNDR - SAG XII Región de Magallanes y Antártica Chilena: “Protección y Recuperación de Pastizales XII Región” BIP N°20105466-0, entre los años 2003 y 2004.
