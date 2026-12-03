@@ -95,6 +95,7 @@
   @media(max-width:760px){.tm-layout{grid-template-columns:1fr}.tm-nav{display:flex;overflow-x:auto;gap:4px;padding:8px;border-right:0;border-bottom:1px solid #294456}.tm-nav-label{display:none}.tm-nav button{width:auto;white-space:nowrap;padding:9px}.tm-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tm-main{padding:18px 13px}.tm-head{height:52px;padding:0 12px}.tm-head small{display:none}.tm-title{font-size:21px}}
   @media(max-width:420px){.tm-form{grid-template-columns:1fr}.tm-field.full{grid-column:auto}.tm-row{align-items:flex-start;flex-wrap:wrap}.tm-tag{margin-left:auto}}
   `;
+  style.textContent += "\n  #am-territory-panel{position:absolute;z-index:700;left:16px;top:16px;bottom:16px;width:344px;max-width:calc(100% - 32px);display:none;flex-direction:column;background:#fbfdfe;color:#173247;border:1px solid #d5e1e8;border-radius:16px;box-shadow:0 12px 38px #07152235;font:13px Inter,system-ui,sans-serif;overflow:hidden}\n  body.am-admin-mode #am-territory-panel{display:flex}\n  #am-territory-panel .am-tp-head{padding:17px 17px 13px;background:#fff;border-bottom:1px solid #e5edf1}\n  #am-territory-panel .am-tp-eyebrow{font-size:10px;color:#648092;font-weight:750;letter-spacing:.08em;text-transform:uppercase}\n  #am-territory-panel .am-tp-title{font-size:20px;font-weight:800;margin:5px 0 3px;color:#153348}\n  #am-territory-panel .am-tp-sub{font-size:11px;color:#6d8796}\n  #am-territory-panel .am-tp-close{float:right;border:0;background:#f0f5f7;border-radius:9px;padding:6px 9px;color:#315064;cursor:pointer}\n  #am-territory-panel .am-tp-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:9px;background:#f4f8fa;border-bottom:1px solid #e3ebef}\n  #am-territory-panel .am-tp-tabs button{border:0;border-radius:9px;padding:9px 3px;background:transparent;color:#547081;font-size:10px;font-weight:700;cursor:pointer}\n  #am-territory-panel .am-tp-tabs button.active{background:#dff3f5;color:#08778a}\n  #am-territory-panel .am-tp-body{padding:13px;overflow:auto;min-height:0;flex:1}\n  #am-territory-panel .am-tp-summary{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}\n  #am-territory-panel .am-tp-stat{background:#f2f7f9;border:1px solid #e1eaee;border-radius:11px;padding:10px}\n  #am-territory-panel .am-tp-stat b{display:block;font-size:19px;color:#163b51}\n  #am-territory-panel .am-tp-stat small{font-size:10px;color:#6b8492}\n  #am-territory-panel .am-tp-action{display:flex;width:100%;align-items:center;gap:10px;padding:12px;margin:7px 0;border:1px solid #dbe6eb;border-radius:11px;background:#fff;color:#17394e;text-align:left;cursor:pointer}\n  #am-territory-panel .am-tp-action:hover{border-color:#74bdc7;background:#f6fcfd}\n  #am-territory-panel .am-tp-action .am-tp-ico{width:32px;height:32px;display:grid;place-items:center;background:#eaf5f7;border-radius:9px;font-size:16px}\n  #am-territory-panel .am-tp-action b{display:block;font-size:12px}\n  #am-territory-panel .am-tp-action small{display:block;color:#718a97;font-size:10px;margin-top:3px}\n  #am-territory-panel .am-tp-item{padding:11px;margin:7px 0;border:1px solid #e0e9ed;border-radius:11px;background:white}\n  #am-territory-panel .am-tp-item strong{font-size:12px;color:#183b50}\n  #am-territory-panel .am-tp-item small{display:block;color:#6c8491;font-size:10px;margin-top:4px}\n  #am-territory-panel .am-tp-pill{display:inline-block;border-radius:30px;padding:4px 8px;font-size:9px;font-weight:750;background:#e4f5ea;color:#237345}\n  #am-territory-panel .am-tp-pill.warn{background:#fff2d9;color:#8b5d0a}\n  #am-territory-panel .am-tp-pill.off{background:#fde8e6;color:#a43d37}\n  #am-territory-panel .am-tp-primary{width:100%;border:0;border-radius:10px;background:#087e91;color:#fff;padding:12px;font-weight:750;cursor:pointer;margin-top:8px}\n  #am-territory-panel .am-tp-muted{color:#6d8592;font-size:10px;line-height:1.45}\n  #am-territory-panel .am-tp-footer{padding:9px 13px;background:#f5f8fa;border-top:1px solid #e4edf0;font-size:9px;color:#6b8492}\n  .am-map-popup{min-width:210px;font:12px Inter,system-ui,sans-serif;color:#183b50}\n  .am-map-popup input,.am-map-popup select{width:100%;padding:8px;margin:5px 0 8px;border:1px solid #cddbe2;border-radius:7px}\n  .am-map-popup button{width:100%;padding:9px;border:0;border-radius:7px;background:#087e91;color:#fff;font-weight:700}\n  @media(max-width:760px){#am-territory-panel{left:8px;right:8px;bottom:8px;top:auto;width:auto;max-width:none;height:48%;max-height:440px}body.am-admin-mode .map-controls{top:8px;right:8px;left:auto;max-width:calc(100% - 16px)}body.am-admin-mode .map-tools{top:62px;right:8px}}\n";
   document.head.appendChild(style);
 
   const shell = document.createElement("section");
@@ -119,6 +120,94 @@
       <main class="tm-main" id="tm-content" tabindex="-1"></main>
     </div>`;
   document.querySelector(".map-area").appendChild(shell);
+
+  const mapPanel=document.createElement("aside");
+  mapPanel.id="am-territory-panel";
+  mapPanel.innerHTML='<div class="am-tp-head"><button class="am-tp-close" id="am-tp-close">×</button><div class="am-tp-eyebrow">Territorio administrador</div><div class="am-tp-title">Río del Medio</div><div class="am-tp-sub">Osiana · Laguna Blanca</div></div><div class="am-tp-tabs"><button data-am-tab="home" class="active">Resumen</button><button data-am-tab="fishing">Pesca</button><button data-am-tab="access">Accesos</button><button data-am-tab="roads">Caminos</button></div><div class="am-tp-body" id="am-tp-body"></div><div class="am-tp-footer">Cartografía de referencia · La gestión no modifica deslindes prediales</div>';
+  document.querySelector(".map-area").appendChild(mapPanel);
+  let mapPanelTab="home",pendingMapAction=null;
+  function adminPilot(){
+    const p=pilotData();
+    if(!Array.isArray(p.fishingPoints))p.fishingPoints=[];
+    if(!Array.isArray(p.roadConditions))p.roadConditions=[];
+    return p;
+  }
+  function savePilot(p){data=read();data.pilot=p;return save(data);}
+  function statusPill(status){const map={"Habilitado":"", "Revisión":"warn", "Cerrado":"off", "Transitable":"", "Dificultad":"warn", "Cortado":"off"};return '<span class="am-tp-pill '+(map[status]||"warn")+'">'+esc(status||"Sin revisar")+'</span>';}
+  function renderMapPanel(){
+    const p=adminPilot(),body=$("am-tp-body"),tabs=mapPanel.querySelectorAll("[data-am-tab]");
+    tabs.forEach(b=>b.classList.toggle("active",b.dataset.amTab===mapPanelTab));
+    const fishing=p.fishingPoints,access=p.accessPoints,roads=p.roadConditions;
+    if(mapPanelTab==="home"){
+      body.innerHTML='<div class="am-tp-summary"><div class="am-tp-stat"><b>'+fishing.length+'</b><small>Puntos de pesca</small></div><div class="am-tp-stat"><b>'+access.length+'</b><small>Accesos registrados</small></div><div class="am-tp-stat"><b>'+access.filter(a=>a.status==="Habilitado").length+'</b><small>Accesos habilitados</small></div><div class="am-tp-stat"><b>'+roads.length+'</b><small>Tramos revisados</small></div></div><button class="am-tp-action" data-action="fishing"><span class="am-tp-ico">🎣</span><span><b>Gestionar puntos de pesca</b><small>Ubicación y estado de cada punto</small></span></button><button class="am-tp-action" data-action="access"><span class="am-tp-ico">↗</span><span><b>Gestionar accesos</b><small>Habilitados, en revisión o cerrados</small></span></button><button class="am-tp-action" data-action="roads"><span class="am-tp-ico">🚙</span><span><b>Estado de caminos</b><small>Registrar condiciones de tránsito</small></span></button><button class="am-tp-action" id="am-tp-sag"><span class="am-tp-ico">▱</span><span><b>Ver predios de referencia</b><small>Polígonos SAG</small></span></button><button class="am-tp-action" id="am-tp-river"><span class="am-tp-ico">〰</span><span><b>Enfocar Río del Medio</b><small>Volver a la vista general del territorio</small></span></button>';
+    }else if(mapPanelTab==="fishing"){
+      body.innerHTML='<button class="am-tp-action" id="am-add-fishing"><span class="am-tp-ico">＋</span><span><b>Agregar punto de pesca</b><small>Luego marca su ubicación en el mapa</small></span></button>'+(fishing.length?fishing.map((x,i)=>'<div class="am-tp-item"><strong>🎣 '+esc(x.name)+'</strong><small>'+esc(x.type||"Punto de pesca")+' · '+statusPill(x.status)+'</small><small>'+Number(x.lat).toFixed(5)+', '+Number(x.lng).toFixed(5)+'</small><button class="am-tp-action" data-center-fishing="'+i+'">Ver en el mapa</button></div>').join(""):'<p class="am-tp-muted">Todavía no hay puntos de pesca registrados.</p>');
+    }else if(mapPanelTab==="access"){
+      body.innerHTML='<button class="am-tp-action" id="am-add-access"><span class="am-tp-ico">＋</span><span><b>Agregar acceso</b><small>Marca el punto en el mapa y define su estado</small></span></button>'+(access.length?access.map((x,i)=>'<div class="am-tp-item"><strong>↗ '+esc(x.name)+'</strong><small>'+statusPill(x.status)+'</small><small>'+esc(x.notes||"Sin observaciones")+'</small><button class="am-tp-action" data-center-access="'+i+'">Ver en el mapa</button></div>').join(""):'<p class="am-tp-muted">No hay accesos cargados. Solo se publicarán los que Osiana confirme.</p>');
+    }else{
+      body.innerHTML='<button class="am-tp-action" id="am-add-road"><span class="am-tp-ico">＋</span><span><b>Registrar estado de camino</b><small>Marca el tramo observado en el mapa</small></span></button>'+(roads.length?roads.map((x,i)=>'<div class="am-tp-item"><strong>🚙 '+esc(x.name)+'</strong><small>'+statusPill(x.status)+'</small><small>'+esc(x.notes||"Sin observaciones")+'</small><button class="am-tp-action" data-center-road="'+i+'">Ver en el mapa</button></div>').join(""):'<p class="am-tp-muted">No hay tramos revisados. Un camino MOP dibujado no significa que el acceso esté autorizado.</p>');
+    }
+    body.querySelectorAll("[data-action]").forEach(b=>b.onclick=()=>{mapPanelTab=b.dataset.action;renderMapPanel();});
+    body.querySelectorAll("[data-center-fishing]").forEach(b=>b.onclick=()=>{const x=fishing[Number(b.dataset.centerFishing)];map.setView([x.lat,x.lng],15);});
+    body.querySelectorAll("[data-center-access]").forEach(b=>b.onclick=()=>{const x=access[Number(b.dataset.centerAccess)];map.setView([x.lat,x.lng],15);});
+    body.querySelectorAll("[data-center-road]").forEach(b=>b.onclick=()=>{const x=roads[Number(b.dataset.centerRoad)];map.setView([x.lat,x.lng],15);});
+    $("am-add-fishing")?.addEventListener("click",()=>startMapPlacement("fishing"));
+    $("am-add-access")?.addEventListener("click",()=>startMapPlacement("access"));
+    $("am-add-road")?.addEventListener("click",()=>startMapPlacement("road"));
+    $("am-tp-sag")?.addEventListener("click",()=>window.amToggleSagLayer&&window.amToggleSagLayer(true));
+    $("am-tp-river")?.addEventListener("click",()=>showPilotRiver());
+  }
+  function startMapPlacement(type){
+    pendingMapAction=type;
+    const labels={fishing:"Haz clic en el mapa para ubicar el punto de pesca",access:"Haz clic en el mapa para ubicar el acceso",road:"Haz clic en el mapa en el tramo de camino que deseas reportar"};
+    const body=$("am-tp-body");
+    body.insertAdjacentHTML("afterbegin",'<div class="tm-note" style="margin:0 0 10px;padding:9px 11px">'+labels[type]+'</div>');
+    mapPanel.querySelectorAll("[data-am-tab]").forEach(b=>b.disabled=true);
+    map.getContainer().style.cursor="crosshair";
+  }
+  function cancelMapPlacement(){pendingMapAction=null;map.getContainer().style.cursor="";}
+  map.on("click",event=>{
+    if(!pendingMapAction||!document.body.classList.contains("am-admin-mode"))return;
+    const type=pendingMapAction;cancelMapPlacement();
+    const {lat,lng}=event.latlng;
+    const title=type==="fishing"?"Nuevo punto de pesca":type==="access"?"Nuevo acceso":"Nuevo tramo de camino";
+    const statusOptions=type==="access"?'<option>Habilitado</option><option>Revisión</option><option>Cerrado</option>':type==="road"?'<option>Transitable</option><option>Dificultad</option><option>Cortado</option>':'<option>Habilitado</option><option>Revisión</option><option>Cerrado</option>';
+    const form='<div class="am-map-popup"><strong>'+title+'</strong><form id="am-map-save"><label>Nombre</label><input id="am-map-name" required placeholder="'+(type==="fishing"?"Ej. Poza principal":type==="access"?"Ej. Portón norte":"Ej. Camino al río")+'"><label>Estado</label><select id="am-map-status">'+statusOptions+'</select><label>Nota breve (opcional)</label><input id="am-map-notes" placeholder="Condición / indicación"><button type="submit">Guardar en el mapa</button></form></div>';
+    L.popup({maxWidth:260}).setLatLng(event.latlng).setContent(form).openOn(map);
+    setTimeout(()=>{
+      const f=$("am-map-save");if(!f)return;
+      f.onsubmit=e=>{e.preventDefault();const p=adminPilot(),item={id:"map-"+Date.now(),name:$("am-map-name").value.trim(),status:$("am-map-status").value,notes:$("am-map-notes").value.trim(),lat,lng,createdAt:new Date().toISOString()};
+        if(type==="fishing")p.fishingPoints.push({...item,type:"Punto de pesca"});
+        if(type==="access")p.accessPoints.push({...item,kind:"entry"});
+        if(type==="road")p.roadConditions.push(item);
+        if(savePilot(p)){map.closePopup();renderMapPanel();drawAdminPoints();}
+      };
+    },0);
+  });
+  function drawAdminPoints(){
+    const p=adminPilot();
+    if(window.amAdminMarkers)map.removeLayer(window.amAdminMarkers);
+    window.amAdminMarkers=L.layerGroup().addTo(map);
+    p.fishingPoints.forEach(x=>L.circleMarker([x.lat,x.lng],{radius:7,color:"#0b8195",weight:2,fillColor:"#5ed0d7",fillOpacity:.95}).bindPopup("<b>🎣 "+esc(x.name)+"</b><br>"+esc(x.status)).addTo(window.amAdminMarkers));
+    p.accessPoints.forEach(x=>L.marker([x.lat,x.lng],{title:x.name}).bindPopup("<b>↗ "+esc(x.name)+"</b><br>"+esc(x.status)).addTo(window.amAdminMarkers));
+    p.roadConditions.forEach(x=>L.circleMarker([x.lat,x.lng],{radius:6,color:"#a56b16",weight:2,fillColor:"#f0c36d",fillOpacity:.95}).bindPopup("<b>🚙 "+esc(x.name)+"</b><br>"+esc(x.status)).addTo(window.amAdminMarkers));
+  }
+  function openAdminTerritory(water){
+    document.body.classList.add("am-admin-mode");
+    $("profileSelect").value="admin";
+    $("generalPanel")?.classList.remove("show");
+    $("detailPanel")?.classList.remove("show");
+    shell.classList.remove("open");
+    mapPanelTab="home";renderMapPanel();
+    if(window.amToggleSagLayer)window.amToggleSagLayer(true);
+    showPilotRiver();
+    drawPilotPointsAfterMap();
+  }
+  function drawPilotPointsAfterMap(){drawAdminPoints();}
+  window.amOpenAdminTerritory=openAdminTerritory;
+  mapPanel.querySelector("#am-tp-close").onclick=()=>{document.body.classList.remove("am-admin-mode");mapPanel.style.display="none";};
+  mapPanel.querySelectorAll("[data-am-tab]").forEach(b=>b.onclick=()=>{mapPanelTab=b.dataset.amTab;renderMapPanel();});
+
 
   const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const heading = (k,t,d) => `<div class="tm-kicker">${k}</div><h1 class="tm-title">${t}</h1><p class="tm-desc">${d}</p>`;
@@ -394,8 +483,8 @@
     } catch(error) { alert("No se pudo importar el archivo: "+error.message); }
   }
 
-  function open() { shell.classList.add("open"); $("adminSection").hidden=false; if(window.amToggleSagLayer)window.amToggleSagLayer(true); render(); }
-  function close() { shell.classList.remove("open"); pilotMapAction=null; const controls=$("tm-rm-draw-controls");if(controls)controls.remove(); if(importedLayer)importedLayer.clearLayers(); if(pilotRiverLayer)pilotRiverLayer.clearLayers(); if(pilotSectionLayer)pilotSectionLayer.clearLayers(); if(pilotAccessLayer)pilotAccessLayer.clearLayers(); if(draft){draft=null; if(draftLayer){map.removeLayer(draftLayer);draftLayer=null;}} }
+  function open() { if($("profileSelect").value==="admin"){openAdminTerritory(pilotRiverMatches()[0]);return;} shell.classList.add("open"); $("adminSection").hidden=false; render(); }
+  function close() { shell.classList.remove("open"); document.body.classList.remove("am-admin-mode"); pilotMapAction=null; const controls=$("tm-rm-draw-controls");if(controls)controls.remove(); if(importedLayer)importedLayer.clearLayers(); if(pilotRiverLayer)pilotRiverLayer.clearLayers(); if(pilotSectionLayer)pilotSectionLayer.clearLayers(); if(pilotAccessLayer)pilotAccessLayer.clearLayers(); if(draft){draft=null; if(draftLayer){map.removeLayer(draftLayer);draftLayer=null;}} }
   function createTerritory(points) {
     const name=prompt("Nombre del territorio o sector:");
     if(!name || !name.trim()) return;
@@ -417,12 +506,12 @@
   $("tm-settings").onclick=()=>{tab="settings";render();};
   window.addEventListener("am-sag-associations-updated",()=>{if(shell.classList.contains("open")&&tab==="territories")render();});
   $("profileSelect").onchange=e=>{
-    if(e.target.value==="admin"){tab="overview";open();if(window.amToggleSagLayer)window.amToggleSagLayer(true);} else if(e.target.value==="operator"){tab="operator-portal";open();} else if(e.target.value==="angler"){tab="angler-portal";open();} else close();
+    if(e.target.value==="admin"){openAdminTerritory(pilotRiverMatches()[0]);} else if(e.target.value==="operator"){tab="operator-portal";shell.classList.add("open");render();} else if(e.target.value==="angler"){tab="angler-portal";shell.classList.add("open");render();} else {close();document.body.classList.remove("am-admin-mode");}
   };
   $("territoryBtn").onclick=()=>{tab="territories";open();};
   $("accessBtn").onclick=()=>{tab="access";open();};
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&shell.classList.contains("open"))close();});
   const requestedProfile=new URLSearchParams(location.search).get("profile");
-  if(["admin","operator","angler"].includes(requestedProfile)){ $("profileSelect").value=requestedProfile; tab=requestedProfile==="admin"?"overview":requestedProfile==="operator"?"operator-portal":"angler-portal"; open(); }
+  if(["admin","operator","angler"].includes(requestedProfile)){ $("profileSelect").value=requestedProfile; if(requestedProfile==="admin")openAdminTerritory(pilotRiverMatches()[0]);else{tab=requestedProfile==="operator"?"operator-portal":"angler-portal";shell.classList.add("open");render();} }
   console.info("AnglerMap Territory Manager: interfaz demo cargada; sin backend ni permisos reales.");
 })();
