@@ -601,11 +601,15 @@ L.control.zoom({position:"bottomright"}).addTo(map);
 const satellite=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,attribution:"Tiles © Esri"});
 const topo=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,attribution:"Tiles © Esri"});
 const osm=L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap contributors"});
+// Transparent road-name and route-reference overlay: remains visible over every basemap.
+const roadLabels=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,opacity:.95,zIndex:650,attribution:"Road labels © Esri"});
 satellite.addTo(map);
+roadLabels.addTo(map);
 
 function setBase(layer,id){
  [satellite,topo,osm].forEach(item=>map.removeLayer(item));
  layer.addTo(map);
+ roadLabels.addTo(map);
  ["satBtn","topoBtn","osmBtn"].forEach(btn=>$(btn).classList.remove("active"));
  $(id).classList.add("active");
 }
@@ -879,12 +883,16 @@ $("globalSearch").addEventListener("keydown",e=>{
  if(e.key==="Enter"){
   const term=e.target.value.trim();
   const normalized=amCatalogNormalize(term);
+  if(normalized==="osiana"&&window.amOpenAdminTerritory){
+   window.amOpenAdminTerritory({name:"Osiana",type:"managed-territory"});
+   return;
+  }
   const match=RIVERS.find(r=>amCatalogNormalize(r.name)===normalized||r.aliases.some(a=>amCatalogNormalize(a)===normalized))||
     RIVERS.find(r=>amCatalogNormalize(r.name).includes(normalized));
   if(match){
    openRiver(match);
    if(document.getElementById("profileSelect")?.value==="admin"&&window.amOpenAdminTerritory)window.amOpenAdminTerritory(match);
-  }else if(term)alert("No encontramos esa agua en el catálogo actual. Prueba con otro nombre.");
+  }else if(term)alert("No encontramos ese territorio o agua en el catálogo actual. Prueba con otro nombre.");
  }
 });
 
