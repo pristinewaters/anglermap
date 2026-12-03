@@ -269,7 +269,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   body.am-admin-mode .weather-dock,body.am-admin-mode .detail-panel,body.am-admin-mode .map-bottom{display:none!important}
   body.am-admin-mode .map-controls{left:auto;right:14px;top:14px}
   body.am-admin-mode .map-tools{right:14px;top:70px}
-  body.am-admin-mode .search-wrap{flex:1;max-width:620px}
+  body.am-admin-mode .map-controls #roadsBtn,body.am-admin-mode .map-controls #dgaStationsBtn,body.am-admin-mode .map-controls #sagParcelsBtn{display:none}
+  body.am-admin-mode .search-wrap{display:block!important;flex:1;max-width:620px}
+  @media(max-width:600px){body.am-admin-mode .search-wrap{display:block!important;min-width:80px}body.am-admin-mode .brand{display:none}body.am-admin-mode .topbar{gap:7px;padding:0 8px}}
 </style>
 </head>
 <body>
