@@ -219,6 +219,8 @@
       permanent:true,direction:"top",offset:[0,-10],className:"am-osiana-label"
     });
     map.flyTo(osianaHouse,15,{duration:1.1});
+    if(window.amShowOsianaRoads)window.amShowOsianaRoads();
+    const roadLegend=document.getElementById("amRoadLegend");if(roadLegend)roadLegend.hidden=false;
   }
   function drawPilotPointsAfterMap(){drawAdminPoints();}
   window.amRefreshAdminTerritory=()=>{if(document.body.classList.contains("am-admin-mode")){showPilotRiver();drawAdminPoints();}};
