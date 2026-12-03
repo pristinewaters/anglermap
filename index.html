@@ -264,6 +264,12 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
  .detail-panel{bottom:78px;max-height:58%}
 }
 
+  body.am-admin-mode .sidebar{display:none!important}
+  body.am-admin-mode .workspace{grid-template-columns:minmax(0,1fr)!important}
+  body.am-admin-mode .weather-dock,body.am-admin-mode .detail-panel,body.am-admin-mode .map-bottom{display:none!important}
+  body.am-admin-mode .map-controls{left:auto;right:14px;top:14px}
+  body.am-admin-mode .map-tools{right:14px;top:70px}
+  body.am-admin-mode .search-wrap{flex:1;max-width:620px}
 </style>
 </head>
 <body>
@@ -868,9 +874,14 @@ window.openRiverById=id=>{const river=RIVERS.find(r=>r.id===id);if(river)openRiv
 $("globalSearch").addEventListener("input",e=>renderZones(e.target.value));
 $("globalSearch").addEventListener("keydown",e=>{
  if(e.key==="Enter"){
-  const term=e.target.value.trim().toLowerCase();
-  const match=RIVERS.find(r=>r.name.toLowerCase().includes(term));
-  if(match)openRiver(match);else if(term)alert("No encontramos esa agua en el catálogo actual. Prueba con otro nombre.");
+  const term=e.target.value.trim();
+  const normalized=amCatalogNormalize(term);
+  const match=RIVERS.find(r=>amCatalogNormalize(r.name)===normalized||r.aliases.some(a=>amCatalogNormalize(a)===normalized))||
+    RIVERS.find(r=>amCatalogNormalize(r.name).includes(normalized));
+  if(match){
+   openRiver(match);
+   if(document.getElementById("profileSelect")?.value==="admin"&&window.amOpenAdminTerritory)window.amOpenAdminTerritory(match);
+  }else if(term)alert("No encontramos esa agua en el catálogo actual. Prueba con otro nombre.");
  }
 });
 
