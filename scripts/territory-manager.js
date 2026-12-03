@@ -208,6 +208,17 @@
     if(window.amToggleSagLayer)window.amToggleSagLayer(true);
     showPilotRiver();
     drawPilotPointsAfterMap();
+
+    // Osiana is the first managed-territory pilot: use the verified estancia-house pin.
+    const osianaHouse=[-52.311924,-71.594409];
+    if(window.amOsianaHouseMarker)map.removeLayer(window.amOsianaHouseMarker);
+    window.amOsianaHouseMarker=L.circleMarker(osianaHouse,{
+      radius:8,color:"#ffffff",weight:3,fillColor:"#087f8c",fillOpacity:1
+    }).addTo(map).bindPopup("<strong>Osiana · Casco de la estancia</strong><br><small>Punto de inicio del territorio administrado</small>");
+    window.amOsianaHouseMarker.bindTooltip("Osiana · Casco de la estancia",{
+      permanent:true,direction:"top",offset:[0,-10],className:"am-osiana-label"
+    });
+    map.flyTo(osianaHouse,15,{duration:1.1});
   }
   function drawPilotPointsAfterMap(){drawAdminPoints();}
   window.amRefreshAdminTerritory=()=>{if(document.body.classList.contains("am-admin-mode")){showPilotRiver();drawAdminPoints();}};
