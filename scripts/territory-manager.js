@@ -151,21 +151,16 @@
       root.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{tab=b.dataset.go;render();});
       $("tm-dashboard-map").onclick=()=>{close();showAvailabilityMap(selectedDate);};
     } else if (tab === "territories") {
-      root.innerHTML = heading("DELIMITACIÓN Y FICHAS", "Territorios", "Crea borradores de áreas de gestión y organiza sus sectores. La geometría que dibujes aquí es privada y no reemplaza límites ni capas oficiales.") +
-        `<div class="tm-actions"><button class="tm-btn primary" id="tm-draw">＋ Delimitar en el mapa</button><button class="tm-btn" id="tm-manual">Crear ficha sin polígono</button></div>
-        <div class="tm-note" id="tm-draw-note">Para delimitar, activa la herramienta y marca al menos tres vértices en el mapa. El polígono quedará guardado como borrador local, pendiente de revisión.</div>
-        <div class="tm-section"><h3>Cartografía de referencia</h3>${tag(data.imports.length+" archivos")}</div>
-        <div class="tm-import"><div><strong>Incorporar límites prediales o de estancias</strong><small>Formatos admitidos: GeoJSON (.geojson/.json) y KML (.kml). Máximo 10 MB y 10.000 elementos por archivo.</small></div><input id="tm-import-file" type="file" accept=".geojson,.json,.kml,application/geo+json,application/json,application/vnd.google-earth.kml+xml"><button class="tm-btn primary" id="tm-import-btn">Importar archivo</button></div>
-        <div class="tm-note">Los archivos importados se guardan solo en este navegador. Se muestran como referencia pendiente de validación; no acreditan propiedad, deslindes vigentes, titularidad ni derechos de acceso. Se conserva el nombre del archivo y la fuente declarada.</div>
-        <div class="tm-import-list">${data.imports.length ? data.imports.map((item,i)=>`<div class="tm-import-item"><div><strong>${esc(item.name)}</strong><small>${esc(item.fileName)} · ${esc(item.format)} · ${item.featureCount} elementos · Fuente: ${esc(item.source||"No declarada")} · Pendiente de validar</small></div><button class="tm-btn subtle" data-zoom-import="${i}">Ver en mapa</button><button class="tm-btn subtle" data-remove-import="${i}">Quitar</button></div>`).join("") : empty("▧","Todavía no has importado archivos geográficos.")}</div>
-        <div class="tm-section"><h3>Mis territorios</h3>${tag(data.territories.length+" registros")}</div>
-        <div class="tm-list">${data.territories.length ? data.territories.map((t,i)=>row(t.name,(t.waterbody||"Cuerpo de agua por asociar")+" · "+t.commune+" · "+(t.points.length>=3?"Polígono local":"Sin geometría") , "Pendiente de validar")+`<div class="tm-actions"><button class="tm-btn subtle" data-remove-territory="${i}">Eliminar borrador</button></div>`).join("") : empty("▱","Aún no has registrado territorios.")}</div>`;
-      $("tm-draw").onclick = startDrawing;
-      $("tm-manual").onclick = () => createTerritory([]);
-      $("tm-import-btn").onclick = importTerritoryFile;
-      root.querySelectorAll("[data-remove-import]").forEach(b=>b.onclick=()=>{data.imports.splice(Number(b.dataset.removeImport),1);save(data);refreshImportedLayers();render();});
-      root.querySelectorAll("[data-zoom-import]").forEach(b=>b.onclick=()=>zoomImported(Number(b.dataset.zoomImport)));
-      root.querySelectorAll("[data-remove-territory]").forEach(b=>b.onclick=()=>{data.territories.splice(Number(b.dataset.removeTerritory),1);save(data);render();});
+      const associations=window.amGetSagAssociations?window.amGetSagAssociations():{};
+      const items=Object.entries(associations);
+      root.innerHTML=heading("CARTOGRAFÍA PREPARADA POR ANGLERMAP","Territorio de Osiana","Revisa la cartografía de referencia y confirma qué predios SAG corresponden al área que administras. Las geometrías las prepara y modifica exclusivamente el equipo AnglerMap.")+
+      '<div class="tm-note"><strong>Importante:</strong> esta vista no permite dibujar, mover, importar ni editar polígonos. La selección registra únicamente una asociación declarada por la administradora; no acredita propiedad, deslindes legales, servidumbres ni derechos de acceso.</div>'+
+      '<div class="tm-grid"><div class="tm-card"><small>Comuna de referencia</small><div class="tm-value" style="font-size:19px">Laguna Blanca</div><p>Área del piloto fundador.</p></div><div class="tm-card"><small>Predios SAG disponibles</small><div class="tm-value">80</div><p>Polígonos referenciales de la comuna.</p></div><div class="tm-card"><small>Asociaciones declaradas</small><div class="tm-value">'+items.length+'</div><p>Guardadas localmente en este navegador.</p></div><div class="tm-card"><small>Geometrías editables por administradora</small><div class="tm-value">0</div><p>Las modificaciones las realiza AnglerMap.</p></div></div>'+
+      '<div class="tm-pilot-panel"><h3>Revisión de predios de referencia</h3><p class="tm-pilot-muted">Activa la capa en el mapa. Selecciona un polígono y confirma si corresponde al área bajo tu gestión. Puedes retirar la asociación si fue seleccionada por error.</p><div class="tm-actions"><button class="tm-btn primary" id="tm-show-sag">Mostrar predios SAG en el mapa</button><button class="tm-btn" id="tm-show-river">Localizar Río del Medio</button></div></div>'+
+      '<div class="tm-section"><h3>Predios asociados por la administradora</h3>'+tag(items.length+" asociaciones")+'</div><div class="tm-list">'+(items.length?items.map(([id,value])=>row(id,(value.territory||"Osiana · Río del Medio")+" · "+(value.declaredAt?new Date(value.declaredAt).toLocaleDateString("es-CL"):"Fecha no disponible"),"Asociación declarada")).join(""):empty("▱","Aún no hay predios asociados. Selecciona los polígonos que correspondan a tu área de gestión."))+'</div>'+
+      '<div class="tm-note">Fuente y escala: SAG, Red Predial de la Región de Magallanes, escala 1:50.000. La cartografía es referencial y tiene antecedentes de 1996, con actualización 2004 solo para Primavera, Torres del Paine y San Gregorio. La capa no debe utilizarse como certificado de dominio ni como límite legal.</div>';
+      $("tm-show-sag").onclick=()=>window.amToggleSagLayer&&window.amToggleSagLayer(true);
+      $("tm-show-river").onclick=showPilotRiver;
     } else if (tab === "access") {
       root.innerHTML = heading("CONTROL DE INGRESO", "Accesos y reglas", "Registra condiciones operativas para tus sectores. Una regla documentada en esta demo no constituye autorización legal ni acredita un derecho de acceso.") +
         `<form id="tm-rule-form" class="tm-form">
@@ -325,85 +320,20 @@
   }
 
   function renderRioMedio(root) {
-    const p=pilotData(),matches=pilotRiverMatches();
-    const today=new Date().toISOString().slice(0,10);
-    const sections=p.sections;
-    const confirmed=p.bookings.filter(b=>b.status==="confirmed").length;
-    const pending=p.bookings.filter(b=>b.status==="pending").length;
-    root.innerHTML=heading("TERRITORIO PILOTO · LAGUNA BLANCA","Río del Medio","Prototipo operativo para administrar sectores de pesca, accesos, cupos, reglas de conservación y solicitudes de operadores turísticos.")+
-      '<div class="tm-note">La línea azul corresponde a la geometría hidrográfica de referencia disponible. Las secciones y puntos de ingreso/salida deben ser definidos por el administrador en terreno. No se presume autorización de acceso ni titularidad.</div>'+
-      '<div class="tm-actions"><button class="tm-btn primary" id="tm-rm-show-river">Localizar Río del Medio en el mapa</button><button class="tm-btn" id="tm-rm-draw-section">＋ Delimitar sección</button><button class="tm-btn" id="tm-rm-entry">＋ Marcar ingreso</button><button class="tm-btn" id="tm-rm-exit">＋ Marcar salida</button></div>'+
-      '<div class="tm-grid">'+
-      '<div class="tm-card"><small>Secciones definidas</small><div class="tm-value">'+sections.length+'</div><p>Tramos operativos delimitados por el administrador.</p></div>'+
-      '<div class="tm-card"><small>Cupo por sección</small><div class="tm-value">4</div><p>Máximo de pescadores confirmados por jornada.</p></div>'+
-      '<div class="tm-card"><small>Reservas confirmadas</small><div class="tm-value">'+confirmed+'</div><p>Reservas aceptadas por el administrador.</p></div>'+
-      '<div class="tm-card"><small>Solicitudes pendientes</small><div class="tm-value">'+pending+'</div><p>Requieren revisión antes de confirmar.</p></div></div>'+
-      '<div class="tm-pilot-grid"><div>'+
-      '<div class="tm-pilot-panel"><h3>1 · Secciones de pesca</h3><p class="tm-pilot-muted">Cada sección debe tener una geometría propia, límites visibles, capacidad fija de cuatro pescadores por jornada y accesos vinculados.</p><div class="tm-pilot-list">'+(sections.length?sections.map((s,i)=>'<div class="tm-pilot-item"><strong>'+esc(s.name)+'</strong><small>'+((s.coordinates||[]).length)+' puntos de trazado · Máximo 4 pescadores/día · '+(s.notes?esc(s.notes):"Sin observaciones")+'</small><button class="tm-btn subtle" data-rm-zoom="'+i+'">Ver sección</button><button class="tm-btn subtle" data-rm-delete-section="'+i+'">Eliminar</button></div>').join(""):empty("〰","Todavía no hay secciones delimitadas. Usa «Delimitar sección» y marca el recorrido sobre el mapa."))+'</div></div>'+
-      '<div class="tm-pilot-panel"><h3>2 · Puntos de ingreso y salida</h3><p class="tm-pilot-muted">Registrar coordenadas exactas y asociarlas a instrucciones de llegada. Los puntos deben verificarse con el administrador del predio.</p><div class="tm-pilot-list">'+(p.accessPoints.length?p.accessPoints.map((a,i)=>'<div class="tm-pilot-item"><strong>'+esc(a.name)+'</strong><small>'+(a.kind==="entry"?"Ingreso":"Salida")+' · '+Number(a.lat).toFixed(5)+', '+Number(a.lng).toFixed(5)+' · '+esc(a.notes||"Sin instrucciones")+'</small><button class="tm-btn subtle" data-rm-zoom-access="'+i+'">Ver punto</button><button class="tm-btn subtle" data-rm-delete-access="'+i+'">Eliminar</button></div>').join(""):empty("⌖","No hay accesos registrados. Marca en el mapa el punto de ingreso y el punto de salida autorizados."))+'</div></div>'+
-      '<div class="tm-pilot-panel"><h3>3 · Condiciones de ingreso</h3><p class="tm-pilot-muted">Reglas propuestas para aprobación del administrador. Se mostrarán antes de solicitar o confirmar una reserva.</p><div class="tm-pilot-checks">'+p.policies.map((x,i)=>'<label><input type="checkbox" data-rm-policy="'+i+'" '+(x.enabled?"checked":"")+'> '+esc(x.label)+'</label>').join("")+'</div><div class="tm-actions"><button class="tm-btn primary" id="tm-rm-save-policies">Guardar condiciones</button></div></div>'+
-      '</div><div>'+
-      '<div class="tm-pilot-panel"><h3>4 · Temporada y condiciones comerciales</h3><form id="tm-rm-settings" class="tm-pilot-form">'+
-      '<div class="tm-field"><label>Inicio de temporada</label><input type="date" id="tm-rm-start" value="'+esc(p.seasonStart)+'"></div><div class="tm-field"><label>Término de temporada</label><input type="date" id="tm-rm-end" value="'+esc(p.seasonEnd)+'"></div>'+
-      '<div class="tm-field"><label>Tarifa por pescador (CLP)</label><input type="number" min="0" step="1000" id="tm-rm-price" value="'+esc(p.price)+'" placeholder="Por definir"></div>'+
-      '<div class="tm-field"><label>Medio de pago</label><select id="tm-rm-payment">'+["Transferencia bancaria","Pago en línea","Efectivo al ingreso","Acuerdo directo con administrador"].map(x=>'<option '+(p.paymentMethod===x?"selected":"")+'>'+x+'</option>').join("")+'</select></div>'+
-      '<div class="tm-field"><label>Modalidad de cobro</label><select id="tm-rm-payment-mode">'+["Pago total al confirmar","Abono para reservar + saldo previo al ingreso","Pago al llegar","Facturación a operador"].map(x=>'<option '+(p.paymentMode===x?"selected":"")+'>'+x+'</option>').join("")+'</select></div>'+
-      '<div class="tm-field full"><label>Condiciones de pago</label><textarea id="tm-rm-terms" rows="2" maxlength="500">'+esc(p.paymentTerms)+'</textarea></div><div class="tm-field full"><button class="tm-btn primary">Guardar configuración</button></div></form></div>'+
-      '<div class="tm-pilot-panel"><h3>5 · Solicitudes de operadores</h3><p class="tm-pilot-muted">Los operadores pueden solicitar cupos para sus clientes. La solicitud queda pendiente y no bloquea disponibilidad hasta ser aprobada.</p><div class="tm-pilot-list">'+(p.bookings.length?p.bookings.slice().reverse().map((b,rev)=>{const i=p.bookings.length-1-rev;return '<div class="tm-pilot-item"><strong>'+esc(b.operator)+' · '+esc(b.sectionName)+'</strong><small>'+esc(b.date)+' · '+b.anglers+' pescador(es) · '+esc(b.contact)+' · '+esc(b.payment||"Pago por coordinar")+'</small><small>Estado: '+(b.status==="confirmed"?"Confirmada":b.status==="rejected"?"Rechazada":"Pendiente")+' · '+(b.totalAmount?("Total estimado: $"+Number(b.totalAmount).toLocaleString("es-CL")+" CLP"):"Tarifa por confirmar")+' · '+esc(b.paymentMode||"Modalidad por coordinar")+'</small>'+(b.status==="pending"?'<button class="tm-btn primary" data-rm-approve="'+i+'">Aprobar reserva</button><button class="tm-btn subtle" data-rm-reject="'+i+'">Rechazar</button>':"")+'</div>';}).join(""):empty("▤","Aún no hay solicitudes de reserva."))+'</div></div>'+
-      '</div></div>'+
-      '<div class="tm-pilot-panel"><h3>6 · Vista de disponibilidad para operadores</h3><div class="tm-field" style="max-width:260px"><label>Consultar fecha</label><input type="date" id="tm-rm-date" value="'+today+'"></div><div id="tm-rm-availability" class="tm-grid"></div></div>'+
-      '<div class="tm-pilot-panel"><h3>7 · Portal de operadores turísticos</h3><p class="tm-pilot-muted">Simulación del flujo de reserva: elegir fecha y sector, revisar cupos, informar tamaño del grupo, contacto y forma de pago. La reserva se confirma solo después de la aprobación del administrador.</p>'+
-      '<form id="tm-rm-request" class="tm-pilot-form">'+
-      '<div class="tm-field"><label>Operador / empresa</label><input id="tm-rm-operator" required maxlength="100" placeholder="Nombre del operador"></div><div class="tm-field"><label>Contacto responsable</label><input id="tm-rm-contact" required maxlength="100" placeholder="Nombre y teléfono"></div>'+
-      '<div class="tm-field"><label>Fecha solicitada</label><input type="date" id="tm-rm-book-date" required min="'+today+'"></div><div class="tm-field"><label>Sección</label><select id="tm-rm-section" required><option value="">Seleccionar sección</option>'+sections.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+'</option>').join("")+'</select></div>'+
-      '<div class="tm-field"><label>Número de pescadores (máx. 4)</label><select id="tm-rm-anglers">'+[1,2,3,4].map(n=>'<option>'+n+'</option>').join("")+'</select></div><div class="tm-field"><label>Forma de pago propuesta</label><select id="tm-rm-book-payment">'+["Transferencia bancaria","Pago en línea","Efectivo al ingreso","Acuerdo directo"].map(x=>'<option>'+x+'</option>').join("")+'</select></div>'+
-      '<div class="tm-field full"><label>Observaciones / requerimientos</label><textarea id="tm-rm-message" rows="2" maxlength="500" placeholder="Nombres de pescadores, guía responsable, horario estimado, requerimientos especiales…"></textarea></div>'+
-      '<div class="tm-field full"><label><input type="checkbox" id="tm-rm-accept" required> Declaro que el grupo acepta las condiciones de ingreso publicadas para este territorio.</label></div><div class="tm-field full"><button class="tm-btn primary" '+(!sections.length?"disabled":"")+'>Enviar solicitud de disponibilidad</button></div></form></div>'+
-      '<div class="tm-note">DEMO LOCAL: las solicitudes, reservas, reglas y configuraciones se guardan únicamente en este navegador. No se envían correos, no se procesa dinero y no existe bloqueo compartido de cupos entre usuarios. Antes de operar con terceros se requiere backend, autenticación, trazabilidad y mecanismo de pago.</div>';
-    drawPilotRecords();
-    const avail=$("tm-rm-availability");
-    const drawAvailability=()=>{const date=$("tm-rm-date").value;avail.innerHTML=sections.length?sections.map(s=>{const used=pilotCount(p,s.id,date),left=Math.max(0,4-used);return '<div class="tm-card"><small>'+esc(s.name)+'</small><div class="tm-value">'+left+' / 4</div><p>'+used+' pescador(es) confirmados · '+(left?"Cupos disponibles":"Completo")+'</p></div>';}).join(""):empty("▤","Primero delimita una o más secciones.");};
-    drawAvailability();$("tm-rm-date").onchange=drawAvailability;
+    const p=pilotData(),matches=pilotRiverMatches(),sections=p.sections||[],access=p.accessPoints||[];
+    const confirmed=p.bookings.filter(b=>b.status==="confirmed").length,pending=p.bookings.filter(b=>b.status==="pending").length;
+    root.innerHTML=heading("TERRITORIO PILOTO · CLIENTE FUNDADOR","Río del Medio","Gestión operativa del territorio de Osiana en Laguna Blanca. La cartografía y las geometrías se preparan desde AnglerMap; la administradora revisa la información y valida las condiciones de uso.")+
+      '<div class="tm-note">La geometría del cauce se consulta desde el inventario hidrográfico DGA. No se asigna automáticamente a un predio: el río puede atravesar varias parcelas. Las secciones, accesos y reglas se publicarán solo después de su preparación cartográfica y validación por Osiana.</div>'+
+      '<div class="tm-actions"><button class="tm-btn primary" id="tm-rm-show-river">Localizar Río del Medio en el mapa</button><button class="tm-btn" id="tm-rm-show-sag">Mostrar predios SAG de referencia</button></div>'+
+      '<div class="tm-grid"><div class="tm-card"><small>Geometría hidrográfica DGA</small><div class="tm-value">'+(matches.length?"Disponible":"Pendiente")+'</div><p>Referencia del cauce; no determina propiedad ni acceso.</p></div><div class="tm-card"><small>Sectores preparados</small><div class="tm-value">'+sections.length+'</div><p>Se mostrarán cuando AnglerMap cargue sus geometrías preliminares.</p></div><div class="tm-card"><small>Accesos por validar</small><div class="tm-value">'+access.length+'</div><p>No se presume autorización de ingreso.</p></div><div class="tm-card"><small>Solicitudes registradas</small><div class="tm-value">'+(confirmed+pending)+'</div><p>'+pending+' pendientes · '+confirmed+' confirmadas en este navegador.</p></div></div>'+
+      '<div class="tm-pilot-grid"><div class="tm-pilot-panel"><h3>Sectores de pesca</h3><p class="tm-pilot-muted">La delimitación y edición de geometrías queda a cargo de AnglerMap. Osiana podrá revisar los nombres, la pertinencia operativa, las reglas y la capacidad de cada sector.</p><div class="tm-pilot-list">'+(sections.length?sections.map((s,i)=>'<div class="tm-pilot-item"><strong>'+esc(s.name)+'</strong><small>Geometría preparada · pendiente de validación por Osiana · '+(s.notes?esc(s.notes):"Sin observaciones")+'</small><button class="tm-btn subtle" data-rm-zoom="'+i+'">Ver en mapa</button></div>').join(""):empty("〰","Aún no hay sectores publicados. AnglerMap preparará una propuesta inicial para que Osiana la revise."))+'</div></div>'+
+      '<div class="tm-pilot-panel"><h3>Accesos y puntos de ingreso</h3><p class="tm-pilot-muted">Los puntos se incorporarán después de la revisión cartográfica y la confirmación expresa de los accesos permitidos.</p><div class="tm-pilot-list">'+(access.length?access.map((a,i)=>'<div class="tm-pilot-item"><strong>'+esc(a.name)+'</strong><small>'+esc(a.kind==="entry"?"Ingreso":"Salida")+' · pendiente de validación</small><button class="tm-btn subtle" data-rm-zoom-access="'+i+'">Ver en mapa</button></div>').join(""):empty("⌖","No hay accesos cargados ni autorizados todavía."))+'</div></div></div>'+
+      '<div class="tm-note">La capacidad inicial de 4 pescadores por sector y jornada se conserva solo como hipótesis de trabajo del prototipo. No se publicará como regla hasta que Osiana la valide.</div>';
     $("tm-rm-show-river").onclick=showPilotRiver;
-    $("tm-rm-draw-section").onclick=()=>startPilotMapAction("section");
-    $("tm-rm-entry").onclick=()=>startPilotMapAction("entry");
-    $("tm-rm-exit").onclick=()=>startPilotMapAction("exit");
-    $("tm-rm-settings").onsubmit=e=>{e.preventDefault();p.seasonStart=$("tm-rm-start").value;p.seasonEnd=$("tm-rm-end").value;p.price=$("tm-rm-price").value;p.paymentMethod=$("tm-rm-payment").value;p.paymentMode=$("tm-rm-payment-mode").value;p.paymentTerms=$("tm-rm-terms").value.trim();if(p.seasonStart&&p.seasonEnd&&p.seasonEnd<p.seasonStart){alert("El término de temporada debe ser posterior al inicio.");return;}data.pilot=p;save(data);alert("Configuración guardada en este navegador.");};
-    $("tm-rm-save-policies").onclick=()=>{root.querySelectorAll("[data-rm-policy]").forEach(el=>p.policies[Number(el.dataset.rmPolicy)].enabled=el.checked);data.pilot=p;save(data);alert("Condiciones guardadas.");};
-    $("tm-rm-request").onsubmit=e=>{e.preventDefault();const section=p.sections.find(s=>s.id===$("tm-rm-section").value);if(!section){alert("Selecciona una sección válida.");return;}const date=$("tm-rm-book-date").value,anglers=Number($("tm-rm-anglers").value);if(p.seasonStart&&date<p.seasonStart||p.seasonEnd&&date>p.seasonEnd){alert("La fecha está fuera de la temporada configurada.");return;}const remaining=4-pilotCount(p,section.id,date);if(anglers>remaining){alert("No hay cupos suficientes. Disponibles: "+remaining+".");return;}if(!p.accessPoints.some(a=>a.kind==="entry")||!p.accessPoints.some(a=>a.kind==="exit")){if(!confirm("Falta registrar ingreso y/o salida autorizados. ¿Deseas guardar la solicitud como pendiente de coordinación?"))return;}p.bookings.push({id:"rm-"+Date.now(),sectionId:section.id,sectionName:section.name,date,anglers,operator:$("tm-rm-operator").value.trim(),contact:$("tm-rm-contact").value.trim(),payment:$("tm-rm-book-payment").value,message:$("tm-rm-message").value.trim(),status:"pending",pricePerAngler:Number(p.price)||null,totalAmount:(Number(p.price)||0)*anglers||null,paymentTerms:p.paymentTerms,paymentMode:p.paymentMode,status:"pending",createdAt:new Date().toISOString()});data.pilot=p;if(save(data)){render();alert("Solicitud guardada. Queda pendiente de aprobación del administrador.");}};
-    root.querySelectorAll("[data-rm-approve]").forEach(b=>b.onclick=()=>{const booking=p.bookings[Number(b.dataset.rmApprove)];if(!booking)return;const available=4-pilotCount(p,booking.sectionId,booking.date);if(booking.anglers>available){alert("No se puede aprobar: quedan "+available+" cupos en esta sección para esa fecha.");return;}booking.status="confirmed";data.pilot=p;save(data);render();});
-    root.querySelectorAll("[data-rm-reject]").forEach(b=>b.onclick=()=>{const booking=p.bookings[Number(b.dataset.rmReject)];if(booking){booking.status="rejected";data.pilot=p;save(data);render();}});
-    root.querySelectorAll("[data-rm-delete-section]").forEach(b=>b.onclick=()=>{const s=p.sections[Number(b.dataset.rmDeleteSection)];if(s&&confirm("¿Eliminar esta sección? Las reservas históricas permanecerán registradas.")){p.sections.splice(Number(b.dataset.rmDeleteSection),1);data.pilot=p;save(data);render();}});
-    root.querySelectorAll("[data-rm-delete-access]").forEach(b=>b.onclick=()=>{p.accessPoints.splice(Number(b.dataset.rmDeleteAccess),1);data.pilot=p;save(data);render();});
-    root.querySelectorAll("[data-rm-zoom]").forEach(b=>b.onclick=()=>{const s=p.sections[Number(b.dataset.rmZoom)];if(s?.coordinates?.length)map.fitBounds(L.latLngBounds(s.coordinates),{padding:[50,50]});});
-    root.querySelectorAll("[data-rm-zoom-access]").forEach(b=>b.onclick=()=>{const a=p.accessPoints[Number(b.dataset.rmZoomAccess)];if(a)map.setView([a.lat,a.lng],15);});
+    $("tm-rm-show-sag").onclick=()=>window.amToggleSagLayer&&window.amToggleSagLayer(true);
+    root.querySelectorAll("[data-rm-zoom]").forEach(b=>b.onclick=()=>{const sec=sections[Number(b.dataset.rmZoom)];if(sec?.coordinates?.length)map.fitBounds(L.latLngBounds(sec.coordinates),{padding:[50,50]});});
+    root.querySelectorAll("[data-rm-zoom-access]").forEach(b=>b.onclick=()=>{const point=access[Number(b.dataset.rmZoomAccess)];if(point)map.setView([point.lat,point.lng],15);});
   }
-  function startPilotMapAction(type) {
-    pilotMapAction={type,points:[]};
-    const labels={section:"DELIMITAR SECCIÓN",entry:"MARCAR PUNTO DE INGRESO",exit:"MARCAR PUNTO DE SALIDA"};
-    alert(type==="section"?"Haz clic en el mapa para marcar al menos dos puntos siguiendo el cauce. Pulsa «Finalizar trazado» cuando termines.": "Haz clic en el mapa en la ubicación exacta del "+(type==="entry"?"ingreso":"salida")+" autorizado.");
-    if(type!=="section")return;
-    const note=document.createElement("div");note.id="tm-rm-draw-controls";note.style.cssText="position:absolute;z-index:1000;top:72px;left:50%;transform:translateX(-50%);background:#102638;border:1px solid #55d9e8;border-radius:10px;padding:10px;color:#fff";
-    note.innerHTML=labels[type]+' · <button class="tm-btn primary" id="tm-rm-finish">Finalizar trazado</button> <button class="tm-btn" id="tm-rm-cancel">Cancelar</button>';
-    shell.appendChild(note);
-    $("tm-rm-finish").onclick=()=>{if(!pilotMapAction||pilotMapAction.points.length<2){alert("Marca al menos dos puntos.");return;}const name=prompt("Nombre de la sección (ej. Sección Alta):");if(!name||!name.trim())return;const p=pilotData();p.sections.push({id:"rms-"+Date.now(),name:name.trim(),coordinates:pilotMapAction.points.map(x=>[x.lat,x.lng]),capacity:4,notes:"Geometría trazada en demo; pendiente de validación en terreno"});data.pilot=p;save(data);cancelPilotMapAction();render();};
-    $("tm-rm-cancel").onclick=()=>{cancelPilotMapAction();render();};
-  }
-  function cancelPilotMapAction() {
-    pilotMapAction=null;
-    const n=$("tm-rm-draw-controls");if(n)n.remove();
-    if(pilotSectionLayer)pilotSectionLayer.clearLayers();
-    drawPilotRecords();
-  }
-  function handlePilotMapClick(e) {
-    if(!pilotMapAction)return false;
-    const p=pilotData(),type=pilotMapAction.type;
-    if(type==="section"){pilotMapAction.points.push(e.latlng);pilotLayers();pilotSectionLayer.clearLayers();L.polyline(pilotMapAction.points,{color:"#e8bd70",weight:5,dashArray:"6 5"}).addTo(pilotSectionLayer);return true;}
-    const name=prompt("Nombre o referencia del punto de "+(type==="entry"?"ingreso":"salida")+":",type==="entry"?"Ingreso autorizado":"Salida autorizada");
-    if(name&&name.trim()){p.accessPoints.push({id:"rma-"+Date.now(),name:name.trim(),kind:type,lat:e.latlng.lat,lng:e.latlng.lng,notes:"Pendiente de validación por el administrador"});data.pilot=p;save(data);}
-    pilotMapAction=null;render();return true;
-  }
-
   let importedLayer = L.layerGroup().addTo(map);
   function refreshImportedLayers() {
     if (importedLayer) importedLayer.clearLayers();
@@ -464,7 +394,7 @@
     } catch(error) { alert("No se pudo importar el archivo: "+error.message); }
   }
 
-  function open() { shell.classList.add("open"); $("adminSection").hidden=false; refreshImportedLayers(); render(); }
+  function open() { shell.classList.add("open"); $("adminSection").hidden=false; if(window.amToggleSagLayer)window.amToggleSagLayer(true); render(); }
   function close() { shell.classList.remove("open"); pilotMapAction=null; const controls=$("tm-rm-draw-controls");if(controls)controls.remove(); if(importedLayer)importedLayer.clearLayers(); if(pilotRiverLayer)pilotRiverLayer.clearLayers(); if(pilotSectionLayer)pilotSectionLayer.clearLayers(); if(pilotAccessLayer)pilotAccessLayer.clearLayers(); if(draft){draft=null; if(draftLayer){map.removeLayer(draftLayer);draftLayer=null;}} }
   function createTerritory(points) {
     const name=prompt("Nombre del territorio o sector:");
@@ -482,21 +412,12 @@
     const cancel=document.createElement("button");cancel.className="tm-btn";cancel.textContent="Cancelar";cancel.style.marginLeft="8px";$("tm-draw-note").appendChild(cancel);
     cancel.onclick=()=>{draft=null;if(draftLayer){map.removeLayer(draftLayer);draftLayer=null;}render();};
   }
-  map.on("click", e=>{
-    if(!shell.classList.contains("open")) return;
-    if(tab==="rio-medio" && handlePilotMapClick(e)) return;
-    if(!draft || tab!=="territories") return;
-    draft.push(e.latlng);
-    if(draftLayer)map.removeLayer(draftLayer);
-    draftLayer=(draft.length>=3?L.polygon(draft,{color:"#55d9e8",weight:2,dashArray:"6 5",fillColor:"#258ba8",fillOpacity:.18}):L.polyline(draft,{color:"#55d9e8",weight:2,dashArray:"6 5"})).addTo(map);
-    if(draft.length>1)map.fitBounds(draftLayer.getBounds(),{padding:[80,80],maxZoom:13});
-  });
-
   shell.querySelectorAll("[data-tm-tab]").forEach(b=>b.addEventListener("click",()=>{tab=b.dataset.tmTab;render();}));
   $("tm-close").onclick=close;
   $("tm-settings").onclick=()=>{tab="settings";render();};
+  window.addEventListener("am-sag-associations-updated",()=>{if(shell.classList.contains("open")&&tab==="territories")render();});
   $("profileSelect").onchange=e=>{
-    if(e.target.value==="admin"){tab="overview";open();} else if(e.target.value==="operator"){tab="operator-portal";open();} else if(e.target.value==="angler"){tab="angler-portal";open();} else close();
+    if(e.target.value==="admin"){tab="overview";open();if(window.amToggleSagLayer)window.amToggleSagLayer(true);} else if(e.target.value==="operator"){tab="operator-portal";open();} else if(e.target.value==="angler"){tab="angler-portal";open();} else close();
   };
   $("territoryBtn").onclick=()=>{tab="territories";open();};
   $("accessBtn").onclick=()=>{tab="access";open();};
