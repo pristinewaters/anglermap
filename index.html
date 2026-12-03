@@ -220,7 +220,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .map-controls{top:14px;right:14px;gap:3px;padding:4px;border-radius:12px}
 .map-control{padding:9px 12px;font-size:11px}
 .map-bottom{display:none!important}
-#catalogLayers{display:none!important}
+
 .detail-panel{left:auto;right:16px;top:16px;width:min(360px,calc(100% - 32px));max-height:calc(100% - 32px);border-radius:16px}
 .detail-title{font-size:21px}
 .weather-dock{left:14px;right:auto;bottom:14px;width:auto;max-width:min(460px,calc(100% - 28px));border-radius:13px}
@@ -278,7 +278,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <body>
 <div class="app">
 <header class="topbar">
- <button class="menu-btn" id="menuBtn" aria-label="Abrir menú">☰</button>
+ <button class="menu-btn" id="menuBtn" aria-label="Cerrar menú" aria-expanded="true">☰</button>
  <div class="brand">
   <svg class="logo" viewBox="0 0 64 64" fill="none" aria-hidden="true">
    <path d="M5 52 27 10l12 21 8-13 12 34H5Z" stroke="#55d9e8" stroke-width="2.5" stroke-linejoin="round"/>
@@ -299,7 +299,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
  </div>
 </header>
 
-<div class="workspace">
+<div class="workspace menu-open">
 <aside class="sidebar" id="sidebar">
  <div class="side-scroll">
   <div class="side-heading">Explorar <small>MAGALLANES</small></div>
@@ -607,6 +607,16 @@ const osm=L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZ
 const roadLabels=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,opacity:.95,zIndex:650,attribution:"Road labels © Esri"});
 satellite.addTo(map);
 roadLabels.addTo(map);
+// Si el proveedor satelital no responde, cambiar a cartografía OSM para evitar un mapa vacío.
+let amSatelliteFallbackDone=false;
+satellite.on("tileerror",()=>{
+ if(amSatelliteFallbackDone||!map.hasLayer(satellite))return;
+ amSatelliteFallbackDone=true;
+ map.removeLayer(satellite);
+ osm.addTo(map);
+ roadLabels.addTo(map);
+ ["satBtn","topoBtn","osmBtn"].forEach(id=>{const button=document.getElementById(id);if(button)button.classList.toggle("active",id==="osmBtn");});
+});
 
 // Vialidad local Osiana: geometría OSM con clasificación visual por superficie.
 // La etiqueta Y-450 se prioriza sobre el resto de la red.
