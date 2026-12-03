@@ -68,9 +68,14 @@ jobs:
           assert isinstance(catalog.get("layers"), list), "Missing layers array"
           ids = [layer.get("id") for layer in catalog["layers"]]
           assert len(ids) == len(set(ids)), "Duplicate layer IDs"
-          required = {"roads", "waterbodies", "dga_stations"}
+          required = {"roads", "waterbodies", "dga_stations", "sag_predial"}
           missing = required.difference(ids)
           assert not missing, f"Missing required layers: {sorted(missing)}"
-          assert len(ids) == 3, f"Expected exactly three thematic layers, got {len(ids)}"
-          print(f"Layer catalogue valid: {len(ids)} layers.")
+          assert len(ids) == 4, f"Expected exactly four thematic layers, got {len(ids)}"
+          sag = json.loads(Path("data/sag/laguna_blanca_reference.geojson").read_text(encoding="utf-8"))
+          assert sag.get("type") == "FeatureCollection", "SAG reference layer is not a FeatureCollection"
+          assert len(sag.get("features", [])) == 80, "Expected 80 Laguna Blanca SAG reference parcels"
+          assert all((f.get("properties") or {}).get("comuna") == "LAGUNA BLANCA" for f in sag["features"]), "SAG subset contains another commune"
+          assert all((f.get("properties") or {}).get("referential") is True for f in sag["features"]), "SAG features must be marked referential"
+          print(f"Layer catalogue valid: {len(ids)} layers; SAG reference subset: {len(sag[chr(102)+chr(101)+chr(97)+chr(116)+chr(117)+chr(114)+chr(101)+chr(115)])} features.")
           PY
