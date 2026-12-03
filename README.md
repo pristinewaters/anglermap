@@ -27,6 +27,12 @@ El selector de perfil permite explorar tres vistas sobre la misma cartografía:
 
 El módulo Territory Manager y los portales de demostración guardan actualmente sus datos en el navegador (localStorage). No hay cuentas autenticadas, sincronización entre dispositivos, pagos ni mensajería real. Las solicitudes son pruebas funcionales; los sectores y accesos deben validarse antes de habilitar operaciones reales.
 
+## Piloto fundador · Osiana · Río del Medio, Laguna Blanca
+
+La rama `feat/osiana-rio-del-medio-pilot` prepara la primera experiencia AnglerMap Territory para Osiana. Incorpora 80 polígonos SAG de la comuna de Laguna Blanca como capa estrictamente referencial, separada de la geometría hidrográfica DGA. La administradora puede declarar qué predios corresponden al área bajo su gestión, pero no puede dibujar, mover, importar ni editar geometrías. Las modificaciones cartográficas quedan a cargo del equipo AnglerMap.
+
+Las asociaciones y operaciones de esta versión siguen guardándose en el navegador; todavía no existe autenticación ni base de datos compartida. No deben utilizarse para gestionar permisos reales ni confirmar pagos hasta conectar backend y controles de acceso.
+
 ## Funciones disponibles
 
 - Mapa interactivo con cartografía satelital, topográfica y OpenStreetMap.
