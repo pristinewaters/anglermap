@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project": "AnglerMap",
   "region": "Magallanes",
-  "updated_at": "2026-11-20T11:23:26.003158+00:00",
+  "updated_at": "2026-12-03",
   "layers": [
     {
       "id": "roads",
@@ -47,11 +47,27 @@
         "opacity": 0.95,
         "fillOpacity": 0.9
       }
+    },
+    {
+      "id": "sag_predial",
+      "name": "Red predial SAG · referencia",
+      "file": "sag/laguna_blanca_reference.geojson",
+      "group": "territory",
+      "source": "SAG · Red Predial de la Región de Magallanes",
+      "status": "available",
+      "visible_by_default": false,
+      "style": {
+        "color": "#d8b46a",
+        "weight": 1.1,
+        "opacity": 0.78,
+        "fillOpacity": 0.035
+      }
     }
   ],
   "feature_counts": {
     "roads": 179,
     "waterbodies": 3404,
-    "dga_stations": 225
+    "dga_stations": 225,
+    "sag_predial": 80
   }
 }
