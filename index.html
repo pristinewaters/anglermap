@@ -338,6 +338,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   <button class="map-control" id="osmBtn">▦ Mapa base</button>
   <button class="map-control" id="roadsBtn">⌁ Caminos MOP</button>
   <button class="map-control" id="dgaStationsBtn">● Estaciones DGA</button>
+  <button class="map-control" id="sagParcelsBtn">▱ Predios SAG</button>
  </div>
  <div class="map-tools">
   <button class="map-tool" id="zoomIn" title="Acercar">＋</button>
@@ -349,6 +350,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   <div class="map-chip">Cartografía de referencia</div>
   <div class="map-chip" id="roadStatus">MOP: caminos no cargados</div>
   <div class="map-chip" id="dgaStatus">DGA: estaciones no cargadas</div>
+  <div class="map-chip" id="sagStatus">SAG: referencia · Laguna Blanca</div>
  </div>
 
  <section class="weather-dock" id="weatherDock">
@@ -483,6 +485,10 @@ async function loadHydroCatalog() {
   if(count)count.textContent="SIN DATOS";
  }
  if(typeof renderZones==="function")renderZones(document.getElementById("globalSearch")?.value||"");
+ if(window.AM_OSIANA_PILOT&&!window.__amOsianaFocused){
+  const target=RIVERS.find(w=>amCatalogNormalize(w.name)==="rio del medio"&&w.category==="river"&&w.communes.includes("Laguna Blanca"));
+  if(target){window.__amOsianaFocused=true;const focusLayer=L.geoJSON({type:"FeatureCollection",features:target.features});const bounds=focusLayer.getBounds();if(bounds.isValid())map.fitBounds(bounds,{padding:[55,55],maxZoom:13});const center=map.getCenter();loadWeather(center.lat,center.lng);}
+ }
 }
 
 
@@ -535,8 +541,50 @@ let favorites=readStore("anglerMapFavorites",[]);
 let savedPoints=readStore("anglerMapPoints",[]);
 let selectedRiver=null,addPointMode=false,measureMode=false;
 let pointMarkers=[],measureMarkers=[],measurePoints=[],measureLine=null,weatherDebounce=null,selectedWaterLayer=null;
+
 let roadsLayer=L.layerGroup(),roadsLoaded=false;
 let dgaStationsLayer=L.layerGroup(),dgaStationsLoaded=false;
+let sagParcelsLayer=null,sagParcelsLoaded=false;
+const SAG_ASSOCIATIONS_KEY="anglerMapOsianaSagAssociationsV1";
+const sagAssociations=()=>{try{return JSON.parse(localStorage.getItem(SAG_ASSOCIATIONS_KEY)||"{}")}catch(_){return {}}};
+const sagEscape=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function sagParcelStyle(feature){
+ const id=feature?.properties?.angler_id,linked=Boolean(sagAssociations()[id]);
+ return {color:linked?"#55d9e8":"#d8b46a",weight:linked?2.8:1.25,opacity:.9,fillColor:linked?"#55d9e8":"#d8b46a",fillOpacity:linked?.12:.035};
+}
+function sagParcelPopup(feature){
+ const p=feature.properties||{},id=sagEscape(p.angler_id||"Sin identificador");
+ const linked=Boolean(sagAssociations()[p.angler_id]),admin=document.getElementById("profileSelect")?.value==="admin";
+ const area=Number(p.ha_sag);
+ return '<div style="min-width:220px"><strong>Predio SAG · referencia cartográfica</strong><br><small>Comuna: '+sagEscape(p.comuna||"Laguna Blanca")+'</small><hr><b>ROL:</b> '+sagEscape(p.rol||"No informado")+'<br><b>Identificador:</b> '+id+'<br><b>Superficie informada:</b> '+(Number.isFinite(area)?area.toLocaleString("es-CL",{maximumFractionDigits:2})+" ha":"No informada")+'<br><b>Revisión:</b> '+(linked?"Asociación declarada por administradora":"Sin validar")+(admin?'<hr><button type="button" data-sag-associate="'+id+'" style="padding:7px 9px;border:1px solid #8b7446;border-radius:7px;background:#263342;color:#fff;cursor:pointer">'+(linked?"Quitar asociación":"Confirmar área bajo gestión")+'</button>':'<p style="font-size:11px">Para revisar asociaciones, activa el perfil de administrador territorial.</p>')+'<p style="font-size:10px;color:#657b88;margin:8px 0 0">Fuente: SAG · escala 1:50.000 · información referencial. No acredita dominio, deslindes legales ni derechos de acceso.</p></div>';
+}
+function setSagAssociation(id){
+ const current=sagAssociations();
+ if(current[id])delete current[id];else current[id]={status:"admin-declared",declaredAt:new Date().toISOString(),territory:"Osiana · Río del Medio"};
+ try{localStorage.setItem(SAG_ASSOCIATIONS_KEY,JSON.stringify(current));}catch(_){alert("No se pudo guardar la revisión en este navegador.");return;}
+ if(sagParcelsLayer)sagParcelsLayer.eachLayer(layer=>layer.setStyle(sagParcelStyle(layer.feature)));
+ window.dispatchEvent(new Event("am-sag-associations-updated"));
+}
+async function loadSagParcels(){
+ if(sagParcelsLoaded)return;
+ const status=document.getElementById("sagStatus");if(status)status.textContent="SAG: cargando referencia…";
+ try{
+  const response=await fetch("data/sag/laguna_blanca_reference.geojson",{cache:"no-store"});
+  if(!response.ok)throw new Error("Capa SAG HTTP "+response.status);
+  const data=await response.json();
+  if(data.type!=="FeatureCollection"||!Array.isArray(data.features))throw new Error("GeoJSON SAG inválido");
+  sagParcelsLayer=L.geoJSON(data,{style:sagParcelStyle,onEachFeature:(feature,layer)=>{
+   layer.bindPopup(sagParcelPopup(feature));
+   layer.on("popupopen",event=>{const button=event.popup.getElement()?.querySelector("[data-sag-associate]");if(button)button.addEventListener("click",()=>{setSagAssociation(feature.properties?.angler_id);layer.setPopupContent(sagParcelPopup(feature));layer.openPopup();});});
+  }});
+  sagParcelsLoaded=true;if(status)status.textContent="SAG: "+data.features.length+" predios referenciales";
+ }catch(error){if(status)status.textContent="SAG: capa no disponible";console.error("AnglerMap SAG reference:",error);throw error;}
+}
+window.amToggleSagLayer=async(show=true)=>{
+ try{await loadSagParcels();const button=document.getElementById("sagParcelsBtn");if(show){sagParcelsLayer.addTo(map);if(button)button.classList.add("active");}else{if(sagParcelsLayer)map.removeLayer(sagParcelsLayer);if(button)button.classList.remove("active");}}catch(_){return false;}return true;
+};
+window.amGetSagAssociations=()=>sagAssociations();
+
 const DGA_LIVE_FLOW_URL="https://services3.arcgis.com/aSoEm9TBK2shtWjP/ArcGIS/rest/services/DGA_MONITOREO_CAUCE/FeatureServer/0/query";
 
 const map=L.map("map",{zoomControl:false}).setView([-52.1,-70.8],7);
@@ -577,6 +625,8 @@ async function loadRoads(){
   console.error("AnglerMap MOP roads:",error);
  }
 }
+$("sagParcelsBtn").onclick=async()=>{const visible=sagParcelsLayer&&map.hasLayer(sagParcelsLayer);await window.amToggleSagLayer(!visible);};
+
 $("roadsBtn").onclick=async()=>{
  if(map.hasLayer(roadsLayer)){
   map.removeLayer(roadsLayer);$("roadsBtn").classList.remove("active");
@@ -723,6 +773,7 @@ function renderZones(filter=""){
  });
 }
 
+window.AM_OSIANA_PILOT=true;
 loadHydroCatalog();
 
 function openRiver(r,focusCommune=null){
