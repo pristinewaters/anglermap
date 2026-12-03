@@ -110,7 +110,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .panel-row strong{font-size:11px}
 .panel-row p{margin:5px 0 0;color:var(--muted);font-size:10px;line-height:1.5}
 .empty-state{padding:22px 12px;text-align:center;color:var(--muted);line-height:1.7;font-size:11px}
-.am-road-label-wrap{background:transparent;border:0}.am-road-label{display:inline-block;padding:3px 7px;border:1px solid #ff8a78;border-radius:5px;background:#8f241b;color:#fff;font-size:10px;font-weight:900;letter-spacing:.6px;white-space:nowrap;box-shadow:0 1px 5px #0009}.am-road-legend{position:absolute;z-index:720;left:14px;top:72px;padding:9px 11px;background:#0b1d2bf2;border:1px solid #385366;border-radius:9px;color:#eaf4f8;font-size:10px;line-height:1.9;box-shadow:0 4px 15px #0006}.am-road-legend i{display:inline-block;width:22px;margin-right:7px;vertical-align:middle;border-top:4px solid}.am-road-legend .paved{border-color:#f4f7fa}.am-road-legend .gravel{border-color:#b77cff;border-top-style:dashed}.am-road-legend .route{border-color:#ff563f}
+.am-road-label-wrap{background:transparent;border:0}.am-road-label{display:inline-block;padding:4px 8px;border:2px solid #fff;border-radius:5px;background:#e63b12;color:#fff;font-size:11px;font-weight:950;letter-spacing:.7px;white-space:nowrap;box-shadow:0 1px 7px #000b}.am-road-legend{position:absolute;z-index:720;left:14px;top:72px;padding:10px 12px;background:#0b1d2bf5;border:1px solid #385366;border-radius:9px;color:#eaf4f8;font-size:10px;line-height:2;box-shadow:0 4px 15px #0008}.am-road-legend i{display:inline-block;width:24px;margin-right:8px;vertical-align:middle;border-top:4px solid}.am-road-legend .paved{border-color:#e2e8f0}.am-road-legend .gravel{border-color:#d28a3d;border-top-style:dashed}.am-road-legend .route{border-color:#ff4b24;border-top-width:6px}
 .leaflet-control-attribution{font-size:9px!important}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#102638;color:#eaf4f8}
 .leaflet-popup-content{font-size:11px}
@@ -341,7 +341,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 
 <main class="map-area">
  <div id="map" aria-label="Mapa de exploración de AnglerMap"></div>
- <div class="am-road-legend" id="amRoadLegend" hidden><div><i class="route"></i>Ruta Y-450</div><div><i class="paved"></i>Asfaltado / pavimentado</div><div><i class="gravel"></i>Ripio / tierra</div><div><i style="border-color:#aab5bd;border-top-style:dotted"></i>Sin clasificar</div></div>
+ <div class="am-road-legend" id="amRoadLegend" hidden><div><i class="route"></i>Ruta Y-450 · acceso principal</div><div><i class="paved"></i>Camino asfaltado</div><div><i class="gravel"></i>Camino de ripio / tierra</div><div><i style="border-color:#aab5bd;border-top-style:dotted"></i>Superficie sin clasificar</div></div>
  <div class="map-controls">
   <button class="map-control active" id="satBtn">▧ Satélite</button>
   <button class="map-control" id="topoBtn">▤ Topográfico</button>
@@ -615,19 +615,25 @@ let osianaRoadsLoaded=false;
 function amRoadSurface(tags){
  const surface=String(tags.surface||"").toLowerCase();
  const tracktype=String(tags.tracktype||"").toLowerCase();
+ const highway=String(tags.highway||"").toLowerCase();
  const paved=["asphalt","concrete","paving_stones","sett","cobblestone","metal","wood"].includes(surface);
  const gravel=["gravel","fine_gravel","compacted","pebblestone","ground","dirt","earth","mud","sand","grass"].includes(surface)||/^grade[2-5]$/.test(tracktype);
  if(paved)return "paved";
  if(gravel)return "gravel";
+ if(["motorway","trunk","primary","secondary"].includes(highway))return "paved";
+ if(["track","service"].includes(highway))return "gravel";
  return "unknown";
 }
+function amIsY450(tags){
+ const identifiers=[tags.ref,tags.name,tags["official_name"],tags["alt_name"],tags["name:es"],tags.description].filter(Boolean).join(" ").toUpperCase();
+ return /Y\\s*[-–]?\\s*450/.test(identifiers)||/CRUCE RUTA 9 N?\\s*[-–]\\s*LAS NIEVES/.test(identifiers);
+}
 function amRoadStyle(tags){
- const ref=String(tags.ref||"").toUpperCase().replace(/\s+/g,"");
  const surface=amRoadSurface(tags);
- if(ref.includes("Y-450"))return {color:"#ff563f",weight:6,opacity:1};
- if(surface==="paved")return {color:"#f4f7fa",weight:4,opacity:.98};
- if(surface==="gravel")return {color:"#b77cff",weight:4.5,opacity:1,dashArray:"9 6"};
- return {color:"#aab5bd",weight:3,opacity:.9,dashArray:"3 6"};
+ if(amIsY450(tags))return {color:"#ff4b24",weight:8,opacity:1};
+ if(surface==="paved")return {color:"#e2e8f0",weight:4.5,opacity:1};
+ if(surface==="gravel")return {color:"#d28a3d",weight:4.5,opacity:1,dashArray:"10 7"};
+ return {color:"#aab5bd",weight:3.5,opacity:1,dashArray:"3 6"};
 }
 async function loadOsianaRoads(){
  if(osianaRoadsLoaded)return;
