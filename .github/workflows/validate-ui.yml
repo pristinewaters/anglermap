@@ -77,5 +77,5 @@ jobs:
           assert len(sag.get("features", [])) == 80, "Expected 80 Laguna Blanca SAG reference parcels"
           assert all((f.get("properties") or {}).get("comuna") == "LAGUNA BLANCA" for f in sag["features"]), "SAG subset contains another commune"
           assert all((f.get("properties") or {}).get("referential") is True for f in sag["features"]), "SAG features must be marked referential"
-          print(f"Layer catalogue valid: {len(ids)} layers; SAG reference subset: {len(sag[chr(102)+chr(101)+chr(97)+chr(116)+chr(117)+chr(114)+chr(101)+chr(115)])} features.")
+          print(f"Layer catalogue valid: {len(ids)} layers; SAG reference subset: {len(sag["features"])} features.")
           PY
