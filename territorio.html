@@ -80,9 +80,25 @@ label.lbl{display:block;color:var(--muted);font-size:12px;margin:0 0 6px}
 .rules{white-space:pre-wrap;line-height:1.45;color:#d6e4ea;max-height:28dvh;overflow:auto}
 .foot{color:var(--muted);font-size:11px;margin-top:10px}
 
-.toast{position:fixed;z-index:2000;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);background:#123447;border:1px solid var(--cyan);border-radius:12px;padding:10px 16px;font-weight:600;opacity:0;transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
+.toast{position:fixed;z-index:2000;left:50%;top:calc(108px + env(safe-area-inset-top));transform:translateX(-50%);background:#123447;border:1px solid var(--cyan);border-radius:12px;padding:10px 16px;font-weight:600;opacity:0;transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
 .toast.show{opacity:1}
 .hidden{display:none!important}
+@media(max-width:480px){.pill .t{display:none}.pill{padding:0 12px}}
+.wx{position:fixed;z-index:999;top:calc(62px + env(safe-area-inset-top));left:12px;display:flex;align-items:center;gap:8px;height:36px;padding:0 13px;border-radius:18px;background:rgba(12,28,41,.92);border:1px solid var(--line);font-weight:650;font-size:13px}
+.wx small{color:var(--muted);font-weight:500}
+.tog{width:100%;display:flex;align-items:center;gap:12px;padding:13px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);margin-bottom:8px;text-align:left}
+.tog b{display:block}.tog small{color:var(--muted)}
+.tog .sw{margin-left:auto;width:42px;height:24px;border-radius:12px;background:#29485b;position:relative;flex-shrink:0}
+.tog .sw:after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#c4d5de;transition:.15s}
+.tog.on .sw{background:var(--cyan)}.tog.on .sw:after{left:21px;background:#062030}
+.days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.day{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.day b{display:block;font-size:18px;margin:4px 0}.day small{color:var(--muted);display:block}
+.hours{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.hour{min-width:64px;background:#0a1a27;border:1px solid var(--line);border-radius:10px;padding:7px;text-align:center;font-size:12px}
+.hour b{display:block;font-size:15px}
+.dga-dot{width:14px;height:14px;border-radius:3px;transform:rotate(45deg);border:2px solid #062030;box-shadow:0 1px 4px #0009}
+.src{color:var(--muted);font-size:11px;margin-top:8px}
 
 .pin{width:28px;height:28px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2px solid #062030;display:grid;place-items:center;box-shadow:0 2px 6px #0009}
 .pin span{transform:rotate(45deg);font-weight:800;font-size:12px;color:#062030}
@@ -96,7 +112,7 @@ label.lbl{display:block;color:var(--muted);font-size:12px;margin:0 0 6px}
 <header class="top" id="top"></header>
 <section class="bottom" id="bottom"></section>
 <div class="toast" id="toast"></div>
-<input type="file" id="fileIn" accept=".gpx,.kml,application/gpx+xml,application/vnd.google-earth.kml+xml" class="hidden">
+<input type="file" id="fileIn" accept=".gpx,.kml,.kmz,application/gpx+xml,application/vnd.google-earth.kml+xml" class="hidden">
 <input type="file" id="backupIn" accept=".json,application/json" class="hidden">
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -119,6 +135,7 @@ const ICON={
  acceso:'<svg viewBox="0 0 24 24" fill="none" stroke="#55d9e8" stroke-width="2" stroke-linejoin="round"><path d="M12 21s-6-6.2-6-11a6 6 0 0112 0c0 4.8-6 11-6 11z"/><circle cx="12" cy="10" r="2"/></svg>',
  tramo:'<svg viewBox="0 0 24 24" fill="none" stroke="#4fa3ff" stroke-width="2.2" stroke-linecap="round"><path d="M3 17c3-1 4-6 8-6s4 4 7 3 3-4 3-4"/></svg>',
  ruta:'<svg viewBox="0 0 24 24" fill="none" stroke="#f07fb4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M4 14v4a2 2 0 002 2h12a2 2 0 002-2v-4"/></svg>',
+ capas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>',
  reglas:'<svg viewBox="0 0 24 24" fill="none" stroke="#c4d5de" stroke-width="2" stroke-linecap="round"><path d="M7 4h10a1 1 0 011 1v15l-6-3-6 3V5a1 1 0 011-1z"/></svg>',
  locate:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>',
  more:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>'
@@ -228,7 +245,7 @@ function setTop(html){$top.innerHTML=html}
 function setBottom(html){$bottom.innerHTML=html}
 
 function screenHome(){
- current=null;mode=null;draft=[];render();draftLayer.clearLayers();
+ current=null;mode=null;draft=[];render();draftLayer.clearLayers();$wx.classList.add("hidden");
  history.replaceState(null,"",location.pathname);
  setTop(`<div class="brand">${LOGO}ANGLER<span>MAP</span></div>`);
  const list=db.campos.slice().sort((a,b)=>b.editado-a.editado);
@@ -275,13 +292,14 @@ function touch(){current.editado=Date.now();save();render()}
 
 function screenEditor(){
  mode=null;draft=[];draftLayer.clearLayers();
- setTop(`<button class="round" id="bk">${ICON.back}</button><div class="title">${esc(current.nombre)}</div><button class="round" id="loc" title="Mi ubicación">${ICON.locate}</button><button class="pill" id="sh">${ICON.share}Compartir</button>`);
+ setTop(`<button class="round" id="bk">${ICON.back}</button><div class="title">${esc(current.nombre)}</div><button class="round" id="cap" title="Capas">${ICON.capas}</button><button class="round" id="loc" title="Mi ubicación">${ICON.locate}</button><button class="pill" id="sh">${ICON.share}<span class="t">Compartir</span></button>`);
+ backTo=screenEditor;document.getElementById("cap").onclick=screenCapas;loadWeather();
  document.getElementById("bk").onclick=screenHome;
  document.getElementById("sh").onclick=screenShare;
  document.getElementById("loc").onclick=locate;
  if(!current.limite){
   setBottom(`<div class="card"><h2>Dibuja el límite del campo</h2><p>Acerca el mapa al campo y toca cada esquina del terreno.</p><button class="primary" id="go">Dibujar límite</button>
-  <button class="secondary" style="width:100%;margin-top:8px" id="skip">Empezar con una ruta de Wikiloc</button></div>`);
+  <button class="secondary" style="width:100%;margin-top:8px" id="skip">Subir plano o ruta (KML, KMZ, GPX)</button></div>`);
   document.getElementById("go").onclick=()=>startDraw("limite");
   document.getElementById("skip").onclick=()=>pickFile();
   return;
@@ -289,7 +307,7 @@ function screenEditor(){
  setBottom(`<div class="tools">
   <button class="tool" id="t-acc">${ICON.acceso}Acceso</button>
   <button class="tool" id="t-tra">${ICON.tramo}Tramo</button>
-  <button class="tool" id="t-rut">${ICON.ruta}Wikiloc</button>
+  <button class="tool" id="t-rut">${ICON.ruta}Subir</button>
   <button class="tool" id="t-reg">${ICON.reglas}Reglas</button>
   <button class="tool" id="t-mas">${ICON.more}Campo</button></div>`);
  document.getElementById("t-acc").onclick=()=>startDraw("acceso");
@@ -300,7 +318,7 @@ function screenEditor(){
 }
 
 function startDraw(m){
- mode=m;draft=[];renderDraft();
+ $wx.classList.add("hidden");mode=m;draft=[];renderDraft();
  if(m==="limite"&&map.getZoom()<11)toast("Acerca el mapa a tu campo antes de empezar");
  drawBar();
 }
@@ -386,20 +404,37 @@ function pickFile(){document.getElementById("fileIn").click()}
 document.getElementById("fileIn").onchange=async e=>{
  const f=e.target.files[0];e.target.value="";if(!f)return;
  try{
-  const txt=await f.text(),{lines,points}=parseTrack(txt,f.name);
-  if(!lines.length&&!points.length)throw new Error("vacío");
-  const base=f.name.replace(/\.(gpx|kml)$/i,"");
+  const txt=/\.kmz$/i.test(f.name)?await unzipKml(f):await f.text(),{lines,points,polys}=parseTrack(txt,f.name.replace(/\.kmz$/i,".kml"));
+  if(!lines.length&&!points.length&&!polys.length)throw new Error("vacío");
+  const base=f.name.replace(/\.(gpx|kml|kmz)$/i,"");
+  let msgLim="";
+  if(polys.length){const pg=simplify(polys[0],2).map(([a,b])=>[r5(a),r5(b)]);
+   if(!current.limite){current.limite=pg;msgLim="Límite cargado: "+fmtHa(areaHa(pg))+". "}
+   else if(confirm("Este archivo trae un límite. ¿Reemplazar el límite actual?")){current.limite=pg;msgLim="Límite reemplazado. "}}
   lines.forEach((ln,i)=>current.rutas.push({id:uid(),nombre:lines.length>1?base+" "+(i+1):base,coords:simplify(ln,4).map(([a,b])=>[r5(a),r5(b)])}));
   points.forEach(p=>current.accesos.push({id:uid(),tipo:"punto",nombre:p.name||"",nota:"",lat:r5(p.lat),lng:r5(p.lng)}));
   touch();render(true);
-  toast(`Ruta agregada${points.length?" con "+points.length+" punto"+(points.length>1?"s":""):""}`);
+  toast(msgLim+(lines.length?`Ruta agregada${points.length?" con "+points.length+" punto"+(points.length>1?"s":""):""}`:points.length?points.length+" puntos agregados":""));
   screenEditor();
- }catch(err){toast("No pudimos leer ese archivo. Descárgalo desde Wikiloc como GPX o KML.")}
+ }catch(err){toast("No pudimos leer ese archivo. Usa un archivo GPX, KML o KMZ.")}
 };
+async function unzipKml(f){
+ const buf=new Uint8Array(await f.arrayBuffer()),dv=new DataView(buf.buffer);let o=0;
+ while(o+30<buf.length&&dv.getUint32(o,true)===0x04034b50){
+  const meth=dv.getUint16(o+8,true),csz=dv.getUint32(o+18,true),nl=dv.getUint16(o+26,true),el=dv.getUint16(o+28,true);
+  const name=new TextDecoder().decode(buf.subarray(o+30,o+30+nl)),start=o+30+nl+el,data=buf.subarray(start,start+csz);
+  if(/\.kml$/i.test(name)){
+   if(meth===0)return new TextDecoder().decode(data);
+   const s=new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"));return await new Response(s).text();
+  }
+  o=start+csz;
+ }
+ throw new Error("kmz");
+}
 function parseTrack(txt,name){
  const xml=new DOMParser().parseFromString(txt,"application/xml");
  if(xml.querySelector("parsererror"))throw new Error("xml");
- const lines=[],points=[];
+ const lines=[],points=[],polys=[];
  const byTag=(el,t)=>Array.from(el.getElementsByTagName(t));
  if(/\.kml$/i.test(name)||byTag(xml,"kml").length){
   byTag(xml,"LineString").concat(byTag(xml,"gx:Track")).forEach(ls=>{
@@ -407,6 +442,9 @@ function parseTrack(txt,name){
    if(co){const pts=co.textContent.trim().split(/\s+/).map(s=>s.split(",").map(Number)).filter(a=>!isNaN(a[0])&&!isNaN(a[1])).map(([lo,la])=>[la,lo]);if(pts.length>1)lines.push(pts)}
    else{const pts=byTag(ls,"gx:coord").map(c=>c.textContent.trim().split(/\s+/).map(Number)).map(([lo,la])=>[la,lo]);if(pts.length>1)lines.push(pts)}
   });
+  byTag(xml,"Polygon").forEach(pg=>{const ob=byTag(pg,"outerBoundaryIs")[0]||pg,co=byTag(ob,"coordinates")[0];if(!co)return;
+   const pts=co.textContent.trim().split(/\s+/).map(s=>s.split(",").map(Number)).filter(a=>!isNaN(a[0])&&!isNaN(a[1])).map(([lo,la])=>[la,lo]);
+   if(pts.length>3){if(pts[0][0]===pts[pts.length-1][0]&&pts[0][1]===pts[pts.length-1][1])pts.pop();polys.push(pts)}});
   byTag(xml,"Placemark").forEach(pm=>{const pt=byTag(pm,"Point")[0];if(!pt)return;
    const[lo,la]=byTag(pt,"coordinates")[0].textContent.trim().split(",").map(Number);
    const nm=byTag(pm,"name")[0];points.push({lat:la,lng:lo,name:nm?nm.textContent.trim():""})});
@@ -416,7 +454,7 @@ function parseTrack(txt,name){
    if(pts.length>1)lines.push(pts)});
   byTag(xml,"wpt").forEach(w=>{const nm=byTag(w,"name")[0];points.push({lat:+w.getAttribute("lat"),lng:+w.getAttribute("lon"),name:nm?nm.textContent.trim():""})});
  }
- return{lines,points};
+ return{lines,points,polys};
 }
 
 /* ---------- Respaldo ---------- */
@@ -473,12 +511,13 @@ async function screenView(str){
  current={nombre:d.n,limite:d.l,accesos:(d.a||[]).map(([lat,lng,tipo,nombre,nota])=>({lat,lng,tipo,nombre,nota})),
   tramos:(d.t||[]).map(([nombre,coords,nota])=>({nombre,coords,nota})),rutas:(d.r||[]).map(([nombre,coords])=>({nombre,coords})),reglas:d.g||"",contacto:d.k||""};
  document.title=current.nombre+" · AnglerMap";
- render(true);viewHome();
+ render(true);viewHome();refreshLayers();
 }
 function viewHome(){
  const c=current;
- setTop(`<div class="brand">${LOGO}</div><div class="title">${esc(c.nombre)}</div><button class="round" id="loc" title="Mi ubicación">${ICON.locate}</button>`);
+ setTop(`<div class="brand">${LOGO}</div><div class="title">${esc(c.nombre)}</div><button class="round" id="cap" title="Capas">${ICON.capas}</button><button class="round" id="loc" title="Mi ubicación">${ICON.locate}</button>`);
  document.getElementById("loc").onclick=locate;
+ backTo=viewHome;document.getElementById("cap").onclick=screenCapas;
  const chips=[];
  if(c.limite)chips.push(`<span class="chip"><i style="background:${COLORS.limite}"></i>${fmtHa(areaHa(c.limite))}</span>`);
  if(c.accesos.length)chips.push(`<span class="chip"><i style="background:${COLORS.acceso}"></i>${c.accesos.length} acceso${c.accesos.length>1?"s":""}</span>`);
@@ -494,6 +533,117 @@ function showInfo(title,nota,sub){
  document.getElementById("cl").onclick=viewHome;
 }
 
+/* ---------- Capas de información ---------- */
+const LAYERS_KEY="anglermap_tm_capas";
+let capas=(()=>{try{return Object.assign({agua:true,dga:false,clima:true},JSON.parse(localStorage.getItem(LAYERS_KEY)))}catch(e){return{agua:true,dga:false,clima:true}}})();
+function saveCapas(){try{localStorage.setItem(LAYERS_KEY,JSON.stringify(capas))}catch(e){}}
+let backTo=()=>screenEditor();
+
+/* Hidrografía: ríos, esteros y lagos desde OpenStreetMap (solo con el mapa cerca) */
+const waterLayer=L.layerGroup();
+const OVERPASS=["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter"];
+let waterKey="",waterBusy=false;
+map.attributionControl.addAttribution('Hidrografía © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>');
+async function loadWater(){
+ if(!capas.agua){map.removeLayer(waterLayer);return}
+ waterLayer.addTo(map);
+ if(map.getZoom()<11){waterLayer.clearLayers();waterKey="";return}
+ const b=map.getBounds().pad(.3),k=[b.getSouth(),b.getWest(),b.getNorth(),b.getEast()].map(v=>v.toFixed(2)).join(",");
+ if(k===waterKey||waterBusy)return;
+ waterBusy=true;
+ const q=`[out:json][timeout:25];(way["waterway"~"^(river|stream|canal)$"](${k});way["natural"="water"](${k});relation["natural"="water"](${k}););out geom;`;
+ try{
+  let data=null;
+  for(const ep of OVERPASS){try{const r=await fetch(ep,{method:"POST",body:"data="+encodeURIComponent(q),headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"}});if(r.ok){data=await r.json();break}}catch(e){}}
+  if(!data)throw new Error("sin respuesta");
+  waterLayer.clearLayers();waterKey=k;
+  data.elements.forEach(el=>{
+   const nm=el.tags&&el.tags.name;
+   if(el.type==="way"&&el.geometry){
+    const pts=el.geometry.map(g=>[g.lat,g.lon]);
+    if(el.tags.natural==="water")L.polygon(pts,{color:"#7fd3ff",weight:1,fillColor:"#2a9fd6",fillOpacity:.35,interactive:!!nm}).addTo(waterLayer).bindTooltip(nm||"",{sticky:true,className:"lab"});
+    else{const big=el.tags.waterway==="river";const ln=L.polyline(pts,{color:"#7fd3ff",weight:big?3:1.5,opacity:big?.95:.75,interactive:!!nm}).addTo(waterLayer);if(nm)ln.bindTooltip(nm,{sticky:true,className:"lab"})}
+   }else if(el.type==="relation"&&el.members){
+    el.members.filter(m=>m.role==="outer"&&m.geometry).forEach(m=>L.polygon(m.geometry.map(g=>[g.lat,g.lon]),{color:"#7fd3ff",weight:1,fillColor:"#2a9fd6",fillOpacity:.35,interactive:!!nm}).addTo(waterLayer).bindTooltip(nm||"",{sticky:true,className:"lab"}));
+   }
+  });
+  waterLayer.eachLayer(l=>l.bringToBack&&l.bringToBack());
+ }catch(e){toast("No se pudo cargar ríos y lagos. Revisa tu conexión.")}
+ finally{waterBusy=false}
+}
+
+/* Estaciones fluviométricas DGA en línea (Magallanes) */
+const dgaLayer=L.layerGroup();let dgaLoaded=false;
+const DGA_URL="https://services3.arcgis.com/aSoEm9TBK2shtWjP/ArcGIS/rest/services/DGA_MONITOREO_CAUCE/FeatureServer/0/query";
+function dgaVal(v,u){if(v===null||v===undefined||v==="")return"Sin dato";const n=Number(v);return Number.isFinite(n)?n.toLocaleString("es-CL",{maximumFractionDigits:2})+u:esc(v)}
+function dgaColor(l){l=String(l||"").toUpperCase();return l.includes("ROJ")?"#e56b62":l.includes("AMAR")?"#e8bd70":l.includes("AZUL")?"#55bce8":"#59d6a0"}
+async function loadDGA(){
+ if(!capas.dga){map.removeLayer(dgaLayer);return}
+ dgaLayer.addTo(map);if(dgaLoaded)return;
+ try{
+  const r=await fetch(DGA_URL+"?"+new URLSearchParams({where:"REGION LIKE '%Magallanes%'",outFields:"*",returnGeometry:"true",outSR:"4326",f:"geojson"}));
+  const d=await r.json();if(!d.features)throw 0;
+  d.features.forEach(f=>{const c=f.geometry&&f.geometry.coordinates,p=f.properties||{};if(!c)return;
+   L.marker([c[1],c[0]],{icon:L.divIcon({className:"",html:`<div class="dga-dot" style="background:${dgaColor(p.NIVEL_ALERTA||p.ALERTA_SNIA)}"></div>`,iconSize:[14,14],iconAnchor:[7,7]})})
+    .bindTooltip(esc(p.NOMBRE||"Estación DGA"),{direction:"top",className:"lab"})
+    .on("click",e=>{if(mode)return;L.DomEvent.stop(e);dgaSheet(p)}).addTo(dgaLayer)});
+  dgaLoaded=true;toast(d.features.length+(d.features.length===1?" estación DGA":" estaciones DGA")+" en Magallanes");
+ }catch(e){toast("El servicio de la DGA no responde ahora")}
+}
+function dgaSheet(p){
+ const rows=[["Caudal",dgaVal(p.CAUDAL_M3S," m³/s")],["Nivel del agua",dgaVal(p.NIVEL_AGUA_M," m")],["Tendencia",esc(p.TENDENCIA_Q||"Sin dato")],["Lluvia 24 h",dgaVal(p.PP24_MM," mm")],["Alerta",esc(p.NIVEL_ALERTA||p.ALERTA_SNIA||"Sin clasificación")]];
+ setBottom(`<div class="card"><h2>${esc(p.NOMBRE||"Estación DGA")}</h2><p>Dato del ${esc(p.FECHA_DATO||p.FECHA_DESC||"día no informado")}</p>
+  ${rows.map(([a,b])=>`<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)"><span style="color:var(--muted)">${a}</span><b>${b}</b></div>`).join("")}
+  <div class="src">Fuente: DGA en línea. Datos provisionales. La estación no necesariamente mide el tramo del campo.</div>
+  <button class="secondary" style="width:100%;margin-top:12px" id="cl">Volver</button></div>`);
+ document.getElementById("cl").onclick=()=>backTo();
+}
+
+/* Clima: pronóstico Open-Meteo para el centro del campo o del mapa */
+const $wx=document.createElement("button");$wx.className="wx hidden";document.body.appendChild($wx);
+let wxData=null,wxT=null;
+function wxCenter(){if(current&&current.limite&&current.limite.length>2)return L.polygon(current.limite).getBounds().getCenter();return map.getCenter()}
+function wxText(c){if(c===0)return"Despejado";if(c<=2)return"Parcial";if(c===3)return"Nublado";if(c===45||c===48)return"Neblina";if(c>=51&&c<=57)return"Llovizna";if(c>=61&&c<=67)return"Lluvia";if(c>=71&&c<=77)return"Nieve";if(c>=80&&c<=82)return"Chubascos";if(c===85||c===86)return"Nieve";if(c>=95)return"Tormenta";return"Variable"}
+function wxDir(d){return d==null?"":["N","NE","E","SE","S","SO","O","NO"][Math.round(d/45)%8]}
+async function loadWeather(){
+ if(!capas.clima||(!current&&!readOnly)){$wx.classList.add("hidden");return}
+ const c=wxCenter();
+ const q=new URLSearchParams({latitude:c.lat.toFixed(3),longitude:c.lng.toFixed(3),current:"temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation",
+  hourly:"temperature_2m,wind_speed_10m,wind_gusts_10m,precipitation_probability",daily:"weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_gusts_10m_max",
+  forecast_days:"3",timezone:"America/Punta_Arenas",wind_speed_unit:"kmh"});
+ try{const r=await fetch("https://api.open-meteo.com/v1/forecast?"+q);wxData=await r.json();if(!wxData.current)throw 0;
+  const w=wxData.current;
+  $wx.innerHTML=`${Math.round(w.temperature_2m)}° <small>${wxText(w.weather_code)} · viento ${Math.round(w.wind_speed_10m)} km/h ${wxDir(w.wind_direction_10m)}</small>`;
+  $wx.classList.remove("hidden");
+ }catch(e){$wx.innerHTML="<small>Clima sin conexión</small>";$wx.classList.remove("hidden")}
+}
+$wx.onclick=()=>{
+ if(!wxData||!wxData.current||mode)return;
+ const w=wxData.current,d=wxData.daily,h=wxData.hourly;
+ const dn=["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"];
+ let i0=h.time.findIndex(t=>t>=w.time);if(i0<0)i0=0;
+ const hrs=[];for(let i=i0;i<h.time.length&&hrs.length<8;i+=3)hrs.push(i);
+ setBottom(`<div class="card"><h2>${Math.round(w.temperature_2m)}° · ${wxText(w.weather_code)}</h2>
+  <p>Sensación ${Math.round(w.apparent_temperature)}° · viento ${Math.round(w.wind_speed_10m)} km/h ${wxDir(w.wind_direction_10m)} · ráfagas ${Math.round(w.wind_gusts_10m)} km/h</p>
+  <div class="hours">${hrs.map(i=>`<div class="hour"><small>${h.time[i].slice(11,16)}</small><b>${Math.round(h.temperature_2m[i])}°</b>${Math.round(h.wind_speed_10m[i])} km/h<br><small>${h.precipitation_probability[i]??0}% lluvia</small></div>`).join("")}</div>
+  <div class="days">${d.time.map((t,i)=>`<div class="day"><small>${i?dn[new Date(t+"T12:00").getDay()]:"Hoy"}</small><b>${Math.round(d.temperature_2m_max[i])}° / ${Math.round(d.temperature_2m_min[i])}°</b><small>${wxText(d.weather_code[i])}</small><small>Ráfagas ${Math.round(d.wind_gusts_10m_max[i])} km/h</small><small>${d.precipitation_sum[i]} mm</small></div>`).join("")}</div>
+  <div class="src">Pronóstico Open-Meteo para el centro ${current&&current.limite?"del campo":"del mapa"}.</div>
+  <button class="secondary" style="width:100%;margin-top:12px" id="cl">Volver</button></div>`);
+ document.getElementById("cl").onclick=()=>backTo();
+};
+
+/* Hoja de capas */
+function screenCapas(){
+ const items=[["agua","Ríos, esteros y lagos","OpenStreetMap · se ven al acercar el mapa"],["dga","Estaciones DGA","Caudal y nivel en línea"],["clima","Clima","Pronóstico de 3 días"]];
+ setBottom(`<div class="card"><h2>Capas</h2>${items.map(([k,t,s])=>`<button class="tog ${capas[k]?"on":""}" data-k="${k}"><div><b>${t}</b><small>${s}</small></div><span class="sw"></span></button>`).join("")}
+  <div class="src">Predios: no hay una capa pública de predios para Magallanes (la de CIREN llega hasta Aysén). Si tienes el plano del campo en KML o KMZ de Google Earth, súbelo con el botón Wikiloc y queda como límite.</div>
+  <button class="primary" style="margin-top:12px" id="cl">Listo</button></div>`);
+ $bottom.querySelectorAll(".tog").forEach(b=>b.onclick=()=>{const k=b.dataset.k;capas[k]=!capas[k];b.classList.toggle("on",capas[k]);saveCapas();refreshLayers()});
+ document.getElementById("cl").onclick=()=>backTo();
+}
+function refreshLayers(){loadWater();loadDGA();loadWeather()}
+let mvT=null;map.on("moveend",()=>{clearTimeout(mvT);mvT=setTimeout(()=>{loadWater();if(!current||!current.limite){clearTimeout(wxT);wxT=setTimeout(loadWeather,600)}},500)});
+
 /* Ubicación */
 let meMarker=null;
 function locate(){
@@ -508,6 +658,7 @@ function locate(){
 /* Inicio */
 const m=location.hash.match(/^#ver=(.+)$/);
 if(m)screenView(m[1]);else screenHome();
+loadWater();loadDGA();
 </script>
 </body>
 </html>
