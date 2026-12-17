@@ -233,7 +233,9 @@ function screenHome(){
  setTop(`<div class="brand">${LOGO}ANGLER<span>MAP</span></div>`);
  const list=db.campos.slice().sort((a,b)=>b.editado-a.editado);
  if(!list.length){
-  setBottom(`<div class="card"><h2>Levanta tu primer campo</h2><p>Dibuja el límite, marca accesos y tramos, sube tus rutas de Wikiloc y comparte el mapa con el dueño.</p><button class="primary" id="new">Nuevo campo</button></div>`);
+  setBottom(`<div class="card"><h2>Levanta tu primer campo</h2><p>Dibuja el límite, marca accesos y tramos, sube tus rutas de Wikiloc y comparte el mapa con el dueño.</p><button class="primary" id="new">Nuevo campo</button>
+  <button class="secondary" style="width:100%;margin-top:8px" id="rs">Recuperar respaldo</button></div>`);
+  document.getElementById("rs").onclick=()=>document.getElementById("backupIn").click();
  }else{
   setBottom(`<div class="card"><h2>Mis campos</h2><div class="list">${list.map(c=>`<button class="item" data-id="${c.id}"><div><b>${esc(c.nombre)}</b><small>${summary(c)}</small></div><span class="chev">›</span></button>`).join("")}</div>
   <button class="primary" id="new">Nuevo campo</button>
