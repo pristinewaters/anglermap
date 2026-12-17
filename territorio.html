@@ -162,6 +162,8 @@ label.lbl{display:block;color:var(--muted);font-size:13px;font-weight:600;margin
 
 .pin{width:22px;height:22px;border-radius:50%;background:var(--paper);border:2px solid var(--ink);display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.5)}
 .pin svg{width:13px;height:13px}
+.pin.pub{background:#1E6FD9;border-color:#fff;color:#fff;width:26px;height:26px}
+.eqbar{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:2000;background:var(--calafate);color:#fff;font-size:12px;font-weight:600;padding:3px 12px;border-radius:0 0 10px 10px}
 .ppl{display:flex;align-items:center;gap:3px;height:24px;padding:0 8px 0 3px;border-radius:12px;font-size:12px!important;background:var(--calafate);color:#fff;font-weight:800;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.5);border:2px solid #fff;white-space:nowrap;width:max-content;transform:translate(-50%,-50%)}
 .ppl svg{width:15px;height:15px}
 .vtx{width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid var(--limite)}
@@ -260,8 +262,8 @@ const STORE="anglermap_tm_v1";
 const COLORS={limite:"#E0AE48",acceso:"#F4F6F3",tramo:"#4FB3E0",ruta:"#f07fb4",camino:"#ffffff"};
 const ROAD_STATES={bueno:["Bueno","#FFFFFF","var(--lenga)"],regular:["Regular","#FF9F5A","#B4581A"],x4:["Solo 4x4","#E2603A","var(--alerta)"],cerrado:["Cerrado","#C93C3C","var(--alerta)"]};
 function fdate(t){return t?new Date(t).toLocaleDateString("es-CL",{day:"numeric",month:"short"}):""}
-const ACCESS_TYPES={porton:"Portón",estacionamiento:"Estacionamiento",casa:"Casa / contacto",punto:"Punto"};
-const ACCESS_LETTER={porton:"P",estacionamiento:"E",casa:"C",punto:"•"};
+const ACCESS_TYPES={publico:"Acceso público",porton:"Portón",estacionamiento:"Estacionamiento",casa:"Casa / contacto",punto:"Punto"};
+const ACCESS_LETTER={publico:"A",porton:"P",estacionamiento:"E",casa:"C",punto:"•"};
 
 const ICON={
  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
@@ -282,6 +284,7 @@ const ICON={
  porton:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 4v16M20 4v16M4 8h16M4 16h16M4 16l16-8"/></svg>',
  estacionamiento:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20V4h5a4 4 0 010 8H8"/></svg>',
  casa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M4 20V10l8-6 8 6v10z"/></svg>',
+ publico:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20L12 4l6 16M8.5 14h7"/></svg>',
  punto:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="5"/></svg>',
  panel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>',
  close:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
@@ -338,7 +341,7 @@ function simplify(pts,tolM){
 
 /* ---------- Dibujo en el mapa ---------- */
 function pinIcon(tipo){return L.divIcon({className:"",iconSize:[22,22],iconAnchor:[11,11],
- html:`<div class="pin">${ICON[tipo]||ICON.punto}</div>`})}
+ html:`<div class="pin ${tipo==="publico"?"pub":""}">${ICON[tipo]||ICON.punto}</div>`})}
 
 const SEMA={libre:["Libre","#3DDC84","#1F7A47"],reservado:["Reservado","#F2C230","#8A6A00"],ocupado:["Ocupado","#F0533E","#B4432C"],cerrado:["Cerrado","#9aa6a0","#5B6863"]};
 function semaforo(t,c=current){
@@ -441,7 +444,7 @@ function screenHome(){
  document.getElementById("mc").onclick=screenCampos;document.getElementById("op").onclick=openPilot;
 }
 const PILOT={nombre:"Osiana",id:"ID_05813",rol:"5111-015"};
-const DEMO_V=7;
+const DEMO_V=8;
 async function seedPilot(){
  if(!sagLoaded){try{const d=await(await fetch("data/sag/laguna_blanca_reference.geojson")).json();sagFeatures=d.features||[];sagLoaded=true}catch(e){}}
  const f=sagFeatures.find(x=>x.properties.angler_id===PILOT.id);
@@ -595,11 +598,13 @@ function initials(q){return String(q||"?").replace(/\(.*\)/,"").trim().split(/\s
 function goTab(t){if(!wide())closeSide();({hoy:screenHoy,res:screenReservas,mapa:screenEditor,campo:screenCampoTab})[t||tabNow]()}
 function topCampo(){
  const lg=document.getElementById("legend");lg.innerHTML=Object.values(SEMA).map(([l,col])=>`<span><i style="background:${col}"></i>${l}</span>`).join("");lg.classList.remove("hidden");
- setTop(`<button class="round" id="sbt" title="Mostrar u ocultar panel">${ICON.panel}</button><button class="round" id="bk" title="Volver">${ICON.back}</button><div class="title">${esc(current.nombre)}${current.ejemplo?'<span class="demo">Ejemplo</span>':""}</div><button class="round" id="cap" title="Capas">${ICON.capas}</button><button class="round" id="loc" title="Mi ubicación">${ICON.locate}</button>`);
- document.getElementById("bk").onclick=()=>{closeSide();screenHome()};document.getElementById("sbt").onclick=()=>{document.body.classList.toggle("sbc");relayout()};document.getElementById("cap").onclick=screenCapas;document.getElementById("loc").onclick=locate;
+ setTop(`<button class="round" id="sbt" title="Mostrar u ocultar panel">${ICON.panel}</button>${EQUIPO?`<button class="round" id="bk" title="Volver">${ICON.back}</button>`:""}<div class="title">${esc(current.nombre)}${current.ejemplo?'<span class="demo">Ejemplo</span>':""}</div><button class="round" id="cap" title="Capas">${ICON.capas}</button><button class="round" id="loc" title="Mi ubicación">${ICON.locate}</button>`);
+ const bk=document.getElementById("bk");if(bk)bk.onclick=()=>{closeSide();screenHome()};document.getElementById("sbt").onclick=()=>{document.body.classList.toggle("sbc");relayout()};document.getElementById("cap").onclick=screenCapas;document.getElementById("loc").onclick=locate;
  loadWeather();
 }
-const TABS=[["hoy","Hoy","hoy"],["res","Reservas","reservas"],["mapa","Dibujar","mapa"],["campo","Campo","campo"]];
+const EQUIPO=new URLSearchParams(location.search).has("equipo");
+const TABS=[["hoy","Hoy","hoy"],["res","Reservas","reservas"],["mapa","Levantamiento","mapa"],["campo","Campo","campo"]].filter(t=>EQUIPO||t[0]!=="mapa");
+if(EQUIPO)document.addEventListener("DOMContentLoaded",()=>document.body.insertAdjacentHTML("beforeend",'<div class="eqbar">Modo levantamiento · equipo AnglerMap</div>'));
 function dock(tab,body,peek){
  tabNow=tab;backTo=()=>goTab();
  setBottom(`<div class="dock ${dockMin?"min":""}"><button class="grab" id="grab" aria-label="Mostrar u ocultar"></button><button class="peek" id="peek">${peek||TABS.find(x=>x[0]===tab)[1]}<small>Toca para ver más</small></button><div class="body">${body}</div><nav class="tabs">${TABS.map(([k,t,i])=>`<button class="tab ${k===tab?"on":""}" data-tab="${k}">${ICON[i]}${t}${k==="res"&&pend()?`<span class="badge">${pend()}</span>`:""}</button>`).join("")}</nav></div>`);
@@ -657,7 +662,7 @@ function screenEditor(){
   document.getElementById("skip").onclick=()=>pickFile();
   return;
  }
- dock("mapa",`<h2 style="margin:6px 0 2px;font-size:20px;font-variation-settings:var(--wide)">Dibujar en el mapa</h2><p style="color:var(--muted);margin:0 0 12px">Aquí se arma y corrige el mapa del campo: marcar un portón o estacionamiento, trazar un camino interior o un nuevo sector de río. Elige qué agregar y toca el mapa.</p>
+ dock("mapa",`<h2 style="margin:6px 0 2px;font-size:20px;font-variation-settings:var(--wide)">Levantamiento</h2><p style="color:var(--muted);margin:0 0 12px">Solo para el equipo AnglerMap: marcar accesos, trazar caminos y sectores, o subir lo grabado en terreno. El dueño no ve esta pestaña.</p>
   <div class="tools"><button class="tool" id="t-acc">${ICON.acceso}Acceso</button><button class="tool" id="t-cam">${ICON.camino}Camino</button><button class="tool" id="t-tra">${ICON.tramo}Sector de río</button></div>
   <button class="item" id="t-up" style="margin-top:8px"><div><b>Subir ruta o plano</b><small>Wikiloc (GPX) o Google Earth (KML, KMZ)</small></div><span class="chev">›</span></button>
   <div class="src">${summary(current)}</div>`);
@@ -676,9 +681,9 @@ function screenCampoTab(){
   ${it("c-cp","Capas del mapa","Predios, ríos, caminos públicos, caudal, clima")}
   ${it("c-dt","Nombre del campo","Cambiar nombre o borrar el campo")}
   ${it("c-lg","Registro de ingresos","Quién entró, a qué sector y a qué hora")}
-  ${it("c-mc","Mis campos","Ver todos los campos y respaldos")}`);
+  ${EQUIPO?it("c-mc","Mis campos","Ver todos los campos y respaldos"):""}`);
  document.getElementById("c-sh").onclick=screenShare;document.getElementById("c-lg").onclick=registroSide;document.getElementById("c-op").onclick=operadoresSide;document.getElementById("c-rg").onclick=screenReglas;
- document.getElementById("c-cp").onclick=screenCapas;document.getElementById("c-dt").onclick=screenCampo;document.getElementById("c-mc").onclick=screenCampos;
+ document.getElementById("c-cp").onclick=screenCapas;document.getElementById("c-dt").onclick=screenCampo;const mc=document.getElementById("c-mc");if(mc)mc.onclick=screenCampos;
 }
 
 function startDraw(m){
@@ -715,10 +720,10 @@ function finishDraw(){
 /* Hojas de edición */
 function sheet(title,body,onSave,onDelete){
  setTop(`<button class="round" id="bk">${ICON.back}</button><div class="title">${esc(current.nombre)}</div>`);
- setBottom(`<div class="card"><h2>${title}</h2>${body}<button class="primary" id="sv">Guardar</button>${onDelete?'<button class="secondary danger" style="width:100%;margin-top:8px" id="dl">Borrar</button>':""}</div>`);
+ setBottom(`<div class="card"><h2>${title}</h2>${body}<button class="primary" id="sv">Guardar</button>${onDelete&&EQUIPO?'<button class="secondary danger" style="width:100%;margin-top:8px" id="dl">Borrar</button>':""}</div>`);
  document.getElementById("bk").onclick=()=>{render();goTab()};
  document.getElementById("sv").onclick=()=>{onSave();touch();goTab()};
- if(onDelete)document.getElementById("dl").onclick=()=>{if(confirm("¿Borrar este elemento?")){onDelete();touch();goTab()}};
+ if(onDelete&&EQUIPO)document.getElementById("dl").onclick=()=>{if(confirm("¿Borrar este elemento?")){onDelete();touch();goTab()}};
 }
 function newAcceso(p){
  const a={id:uid(),tipo:"porton",nombre:"",nota:"",lat:p[0],lng:p[1]};
@@ -779,10 +784,10 @@ function screenCampo(){
   ()=>{current.nombre=document.getElementById("cn").value.trim()||current.nombre},
   null);
  const up=document.createElement("button");up.className="secondary";up.style.cssText="width:100%;margin-top:8px";up.textContent="Subir ruta o plano (Wikiloc, Google Earth)";up.onclick=pickFile;
- $bottom.querySelector(".card").appendChild(up);
- const b=document.createElement("button");b.className="secondary danger";b.style.cssText="width:100%;margin-top:8px";b.textContent="Borrar campo completo";
+ if(EQUIPO)$bottom.querySelector(".card").appendChild(up);
+ if(EQUIPO){const b=document.createElement("button");b.className="secondary danger";b.style.cssText="width:100%;margin-top:8px";b.textContent="Borrar campo completo";
  b.onclick=()=>{if(confirm("¿Borrar "+current.nombre+" y todo su levantamiento? No se puede deshacer.")){db.campos=db.campos.filter(c=>c!==current);save();screenHome()}};
- $bottom.querySelector(".card").appendChild(b);
+ $bottom.querySelector(".card").appendChild(b);}
 }
 
 /* ---------- Reservas: solicitudes de ingreso por sector y fecha ---------- */
@@ -1045,7 +1050,7 @@ function predioSheet(f){
  const pr=f.properties,mine=current&&!readOnly&&(current.predios||[]).some(x=>x.id===pr.angler_id);
  const ha=pr.ha_sag?fmtHa(pr.ha_sag):"";
  side(`<h2>${pr.rol?"Rol "+esc(pr.rol):"Predio sin rol"}</h2><p>${esc(pr.comuna||"")}${ha?" · "+ha+" según SAG":""}</p>
-  ${current&&!readOnly?`<button class="primary" id="use">${mine?"Quitar de este campo":"Agregar a "+esc(current.nombre)}</button>`:""}
+  ${current&&!readOnly&&EQUIPO?`<button class="primary" id="use">${mine?"Quitar de este campo":"Agregar a "+esc(current.nombre)}</button>`:""}
   <div class="src">${esc(SAG_CREDIT)}</div>`);
  const u=document.getElementById("use");
  if(u)u.onclick=()=>{

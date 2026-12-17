@@ -3,6 +3,13 @@
  "ejemplo": true,
  "accesos": [
   {
+   "tipo": "publico",
+   "nombre": "Puente Río del Medio · Ruta Y-450",
+   "nota": "Acceso público al río por la faja de la ruta Y-450 (ripio). Real: cruce según cartografía MOP y DGA; acceso informado por Javier. Desde aquí cualquiera puede llegar al río sin pasar por la estancia. Lo que ofrece Osiana son los sectores interiores, caminos, estacionamiento y control de cupos.",
+   "lat": -52.31055,
+   "lng": -71.57564
+  },
+  {
    "tipo": "porton",
    "nombre": "Portón principal",
    "nota": "Entrada desde la Y-450. Candado con clave: pedir al administrador el día anterior. Cerrar siempre.",
