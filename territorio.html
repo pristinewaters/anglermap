@@ -223,6 +223,19 @@ body.detail .bottom{display:none}
 .legend span{display:flex;align-items:center;gap:7px}.legend i{width:16px;height:5px;border-radius:3px}
 @media(min-width:760px){.legend{right:calc(var(--dw) + 12px)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.agw{overflow-x:auto;margin:6px -2px 4px;-webkit-overflow-scrolling:touch}
+.ag{border-collapse:separate;border-spacing:3px;font-size:12px}
+.ag th{font-weight:600;color:var(--muted);text-align:center;min-width:24px;line-height:1.1;padding:0}
+.ag th small{display:block;font-weight:400;font-size:10px}
+.ag th.we{color:var(--ink)}
+.ag th.sn{position:sticky;left:0;background:var(--paper);color:var(--ink);min-width:22px;z-index:1}
+.ag td{width:24px;height:24px;border-radius:6px;text-align:center;font-weight:700;font-size:11px;color:#5a4300}
+.ag td.free{background:#3DDC84}.ag td.part{background:#F2C230}.ag td.full{background:#F0533E}.ag td.x{background:repeating-linear-gradient(45deg,#cfd5d1 0 3px,#e6eae7 3px 6px)}
+.ag td[data-ag]{cursor:pointer}.ag td[data-ag]:hover{outline:2px solid var(--ink);outline-offset:-2px}
+.agl{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--muted);margin:2px 0 10px}
+.agl i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.agl i.free{background:#3DDC84}.agl i.part{background:#F2C230}.agl i.full{background:#F0533E}.agl i.x{background:#cfd5d1}
+.vcard .primary{margin:4px 0 14px}
 </style>
 </head>
 <body>
@@ -428,7 +441,7 @@ function screenHome(){
  document.getElementById("mc").onclick=screenCampos;document.getElementById("op").onclick=openPilot;
 }
 const PILOT={nombre:"Osiana",id:"ID_05813",rol:"5111-015"};
-const DEMO_V=6;
+const DEMO_V=7;
 async function seedPilot(){
  if(!sagLoaded){try{const d=await(await fetch("data/sag/laguna_blanca_reference.geojson")).json();sagFeatures=d.features||[];sagLoaded=true}catch(e){}}
  const f=sagFeatures.find(x=>x.properties.angler_id===PILOT.id);
@@ -561,6 +574,19 @@ function operadoresSide(){
  $side.querySelectorAll("[data-rq]").forEach(b=>b.onclick=()=>{closeSide();newReserva(null,c.operadores[+b.dataset.rq].nombre)});
  document.getElementById("oad").onclick=()=>{const v=document.getElementById("onm").value.trim();if(!v)return;c.operadores.push({nombre:v,contacto:""});touch();operadoresSide()};
 }
+function agenda(c,days,libresFn,clickable,dsIn){
+ const ds=dsIn||[...Array(days)].map((_,i)=>isoDay(i));
+ const head=ds.map((f,i)=>{const d=new Date(f+"T12:00");return `<th class="${d.getDay()===0||d.getDay()===6?"we":""}"><small>${f===isoDay(0)?"Hoy":d.toLocaleDateString("es-CL",{weekday:"narrow"})}</small>${d.getDate()}</th>`}).join("");
+ const rows=c.tramos.map((t,ti)=>`<tr><th class="sn" title="${esc(t.nombre)}">${ti+1}</th>${ds.map((f,di)=>{const cu=+t.cupo||0;if(t.abierto===false)return `<td class="x" title="Cerrado"></td>`;const l=libresFn(t,f,di),k=l<=0?"full":l<cu?"part":"free";return `<td class="${k}" ${clickable&&l>0?`data-ag="${ti}|${f}"`:""} title="${esc(secName(t.nombre,c))} · ${fday(f)}: ${l} de ${cu} libres">${l>0&&l<cu?l:""}</td>`}).join("")}</tr>`).join("");
+ return `<div class="agw"><table class="ag"><thead><tr><th></th>${head}</tr></thead><tbody>${rows}</tbody></table></div><div class="agl"><span><i class="free"></i>Libre</span><span><i class="part"></i>Con reservas (cupos que quedan)</span><span><i class="full"></i>Lleno</span><span><i class="x"></i>Cerrado</span></div>`;
+}
+function registroSide(){
+ const c=current,hoy=isoDay(0);
+ const rs=(c.reservas||[]).filter(r=>r.estado==="confirmada"&&r.fecha<=hoy&&r.llegada).sort((a,b)=>(b.fecha+b.llegada).localeCompare(a.fecha+a.llegada)).slice(0,40);
+ side(`<h2>Registro de ingresos</h2><p>Quién entró al campo, a qué sector y a qué hora. Se llena solo al marcar "Llegó" y "Salida".</p>
+  ${rs.map(r=>`<div class="kv"><span>${r.fecha===hoy?"Hoy":fday(r.fecha)} · ${esc(r.quien)}<br><small>${esc(secName(r.sector))}</small></span><b>${r.llegada}–${r.salida||'<span style="color:var(--alerta)">dentro</span>'}</b></div>`).join("")||"<p>Aún no hay ingresos registrados.</p>"}
+  ${c.ejemplo?'<div class="src">Registros de ejemplo.</div>':""}`);
+}
 let tabNow="hoy";
 function isoDay(off){const d=new Date();d.setDate(d.getDate()+off);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function hhmm(){const d=new Date();return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}
@@ -573,7 +599,7 @@ function topCampo(){
  document.getElementById("bk").onclick=()=>{closeSide();screenHome()};document.getElementById("sbt").onclick=()=>{document.body.classList.toggle("sbc");relayout()};document.getElementById("cap").onclick=screenCapas;document.getElementById("loc").onclick=locate;
  loadWeather();
 }
-const TABS=[["hoy","Hoy","hoy"],["res","Reservas","reservas"],["mapa","Mapa","mapa"],["campo","Campo","campo"]];
+const TABS=[["hoy","Hoy","hoy"],["res","Reservas","reservas"],["mapa","Dibujar","mapa"],["campo","Campo","campo"]];
 function dock(tab,body,peek){
  tabNow=tab;backTo=()=>goTab();
  setBottom(`<div class="dock ${dockMin?"min":""}"><button class="grab" id="grab" aria-label="Mostrar u ocultar"></button><button class="peek" id="peek">${peek||TABS.find(x=>x[0]===tab)[1]}<small>Toca para ver más</small></button><div class="body">${body}</div><nav class="tabs">${TABS.map(([k,t,i])=>`<button class="tab ${k===tab?"on":""}" data-tab="${k}">${ICON[i]}${t}${k==="res"&&pend()?`<span class="badge">${pend()}</span>`:""}</button>`).join("")}</nav></div>`);
@@ -631,7 +657,7 @@ function screenEditor(){
   document.getElementById("skip").onclick=()=>pickFile();
   return;
  }
- dock("mapa",`<h2 style="margin:6px 0 2px;font-size:20px;font-variation-settings:var(--wide)">Levantamiento</h2><p style="color:var(--muted);margin:0 0 12px">Agrega lo que falta. Toca cualquier elemento del mapa para editarlo.</p>
+ dock("mapa",`<h2 style="margin:6px 0 2px;font-size:20px;font-variation-settings:var(--wide)">Dibujar en el mapa</h2><p style="color:var(--muted);margin:0 0 12px">Aquí se arma y corrige el mapa del campo: marcar un portón o estacionamiento, trazar un camino interior o un nuevo sector de río. Elige qué agregar y toca el mapa.</p>
   <div class="tools"><button class="tool" id="t-acc">${ICON.acceso}Acceso</button><button class="tool" id="t-cam">${ICON.camino}Camino</button><button class="tool" id="t-tra">${ICON.tramo}Sector de río</button></div>
   <button class="item" id="t-up" style="margin-top:8px"><div><b>Subir ruta o plano</b><small>Wikiloc (GPX) o Google Earth (KML, KMZ)</small></div><span class="chev">›</span></button>
   <div class="src">${summary(current)}</div>`);
@@ -644,13 +670,14 @@ function screenCampoTab(){
  mode=null;topCampo();
  const it=(id,t,sub)=>`<button class="item" id="${id}"><div><b>${t}</b><small>${sub}</small></div><span class="chev">›</span></button>`;
  dock("campo",`<h2 style="margin:6px 0 2px;font-size:20px;font-variation-settings:var(--wide)">${esc(current.nombre)}</h2><p style="color:var(--muted);margin:0 0 6px">${summary(current)}</p>
-  ${it("c-sh","Compartir mapa","Enlace de solo lectura para el dueño, guías o pescadores")}
+  ${it("c-sh","Enlace para operadores y guías","Ven el mapa, los cupos libres por día y pueden pedir un cupo")}
   ${it("c-op","Operadores autorizados",(current.operadores||[]).length?(current.operadores||[]).map(o=>esc(o.nombre)).join(", "):"Empresas y guías que pueden reservar")}
   ${it("c-rg","Reglas y contacto",current.reglas?esc(current.reglas.split("\n")[0])+"…":"Aún sin reglas")}
   ${it("c-cp","Capas del mapa","Predios, ríos, caminos públicos, caudal, clima")}
   ${it("c-dt","Nombre del campo","Cambiar nombre o borrar el campo")}
+  ${it("c-lg","Registro de ingresos","Quién entró, a qué sector y a qué hora")}
   ${it("c-mc","Mis campos","Ver todos los campos y respaldos")}`);
- document.getElementById("c-sh").onclick=screenShare;document.getElementById("c-op").onclick=operadoresSide;document.getElementById("c-rg").onclick=screenReglas;
+ document.getElementById("c-sh").onclick=screenShare;document.getElementById("c-lg").onclick=registroSide;document.getElementById("c-op").onclick=operadoresSide;document.getElementById("c-rg").onclick=screenReglas;
  document.getElementById("c-cp").onclick=screenCapas;document.getElementById("c-dt").onclick=screenCampo;document.getElementById("c-mc").onclick=screenCampos;
 }
 
@@ -778,19 +805,22 @@ function screenReservas(){
    ${r.nota?`<div style="margin-top:6px">${esc(r.nota)}</div>`:""}
    ${warn?`<div style="margin-top:6px;font-size:12px;font-weight:600;color:${ok?"var(--lenga)":"var(--alerta)"}">${warn}</div>`:""}
    ${pend?`<div class="row"><button class="secondary" data-no="${i}">Rechazar</button><button class="primary" style="height:46px" data-ok="${i}" ${ok?"":"disabled"}>Aprobar</button></div>`:""}</div>`};
- dock("res",`<h2 style="margin:6px 0 2px;font-size:20px;font-variation-settings:var(--wide)">Reservas</h2><p style="color:var(--muted);margin:0 0 4px">${pend()?pend()+" por responder · el cupo se revisa solo":"Todo al día"}</p>${list.map(card).join("")||"<p>Aún no hay solicitudes.</p>"}
+ dock("res",`<h2 style="margin:6px 0 2px;font-size:20px;font-variation-settings:var(--wide)">Reservas</h2><p style="color:var(--muted);margin:0 0 4px">${pend()?pend()+" por responder · el cupo se revisa solo":"Todo al día"}</p>
+  <div class="sec">Ocupación próximas 2 semanas</div>${agenda(current,14,(t,f)=>(+t.cupo||0)-usados(f,t.nombre),true)}<div class="src" style="margin-top:4px">Toca un día libre para anotar una reserva ahí.</div>
+  <div class="sec">Solicitudes y próximas reservas</div>${list.map(card).join("")||"<p>Aún no hay solicitudes.</p>"}
   <button class="secondary" style="width:100%;margin-top:12px" id="nr">Anotar reserva recibida por teléfono</button>`);
+ $bottom.querySelectorAll("[data-ag]").forEach(td=>td.onclick=()=>{const [ti,f]=td.dataset.ag.split("|");newReserva(current.tramos[+ti].nombre,null,f)});
  $bottom.querySelectorAll("[data-as]").forEach(sl=>sl.onchange=()=>{const r=current.reservas[+sl.dataset.as];if(r.pedido===undefined)r.pedido=r.sector;r.sector=sl.value;touch();toast("Asignado a "+secName(r.sector));screenReservas()});
  $bottom.querySelectorAll("[data-ok]").forEach(b=>b.onclick=()=>{current.reservas[+b.dataset.ok].estado="confirmada";touch();toast("Reserva confirmada");screenReservas()});
  $bottom.querySelectorAll("[data-no]").forEach(b=>b.onclick=()=>{current.reservas[+b.dataset.no].estado="rechazada";touch();screenReservas()});
  document.getElementById("nr").onclick=()=>newReserva();
 }
-function newReserva(pre,quien){
+function newReserva(pre,quien,fecha){
  if(!current.tramos.length){toast("Primero crea un sector del río");return}
  const hoy=new Date();hoy.setDate(hoy.getDate()+1);const def=hoy.getFullYear()+"-"+String(hoy.getMonth()+1).padStart(2,"0")+"-"+String(hoy.getDate()).padStart(2,"0");
  setBottom(`<div class="card"><h2>Nueva reserva</h2>
   <label class="lbl">Quién</label>${(current.operadores||[]).length?`<div class="seg" id="rop">${current.operadores.map(o=>`<button type="button" class="${o.nombre===quien?"on":""}">${esc(o.nombre)}</button>`).join("")}</div>`:""}<input type="text" id="rq" placeholder="O escribe un nombre" maxlength="60" value="${esc(quien||"")}">
-  <label class="lbl">Fecha</label><input type="text" id="rf" value="${def}" inputmode="numeric" placeholder="AAAA-MM-DD">
+  <label class="lbl">Fecha</label><input type="text" id="rf" value="${fecha||def}" inputmode="numeric" placeholder="AAAA-MM-DD">
   <label class="lbl">Sector</label><select id="rs">${current.tramos.map(t=>`<option value="${esc(t.nombre)}" ${t.abierto===false?"disabled":""} ${t.nombre===pre?"selected":""}>${esc(secName(t.nombre))}${t.abierto===false?" (cerrado)":""}</option>`).join("")}</select>
   <label class="lbl">Pescadores</label>${stepper("rp",1)}
   <div class="row"><button class="secondary" id="cx">Cancelar</button><button class="primary" style="height:46px" id="ok">Confirmar</button></div></div>`);
@@ -895,14 +925,14 @@ async function unpack(str){
 async function screenShare(){
  const c=current;
  const data={v:1,n:c.nombre,l:c.limite,a:c.accesos.map(a=>[a.lat,a.lng,a.tipo,a.nombre,a.nota]),
-  t:c.tramos.map(t=>[t.nombre,t.coords,t.nota,t.cupo??null,t.abierto!==false]),c:(c.caminos||[]).map(k=>[k.nombre,k.coords,k.estado,k.fecha,k.nota]),r:c.rutas.map(r=>[r.nombre,r.coords]),g:c.reglas,k:c.contacto,e:c.ejemplo?1:0,p:(c.predios||[]).map(p=>[p.rol,p.ha,p.coords])};
+  t:c.tramos.map(t=>[t.nombre,t.coords,t.nota,t.cupo??null,t.abierto!==false]),c:(c.caminos||[]).map(k=>[k.nombre,k.coords,k.estado,k.fecha,k.nota]),r:c.rutas.map(r=>[r.nombre,r.coords]),g:c.reglas,k:c.contacto,e:c.ejemplo?1:0,p:(c.predios||[]).map(p=>[p.rol,p.ha,p.coords]),d0:isoDay(0),s:c.tramos.map(t=>[...Array(14)].map((_,i)=>Math.max(0,(+t.cupo||0)-usados(isoDay(i),t.nombre)))),o:(c.operadores||[]).map(o=>o.nombre)};
  let url;
  try{url=location.origin+location.pathname+"#ver="+await pack(data)}catch(e){toast("Tu navegador no permite crear el enlace. Prueba con Chrome o Safari actualizado.");return}
  setTop(`<button class="round" id="bk">${ICON.back}</button><div class="title">Compartir</div>`);
- setBottom(`<div class="card"><h2>Enlace de solo lectura</h2>
-  <p>Quien tenga este enlace verá el mapa del campo, pero no podrá cambiarlo. Envíalo solo a quien el dueño autorice.</p>
+ setBottom(`<div class="card"><h2>Enlace para operadores y guías</h2>
+  <p>Con este enlace ven el mapa, los caminos, las reglas y los cupos libres de las próximas 2 semanas, y te pueden pedir un cupo por WhatsApp. No pueden cambiar nada.</p>
   <button class="primary" id="cp">Copiar enlace</button>
-  <div class="row" style="margin-top:8px"><button class="secondary" id="pv">Ver como el dueño</button>${navigator.share?'<button class="secondary" id="ns">Enviar…</button>':""}</div>
+  <div class="row" style="margin-top:8px"><button class="secondary" id="pv">Ver como lo ven ellos</button>${navigator.share?'<button class="secondary" id="ns">Enviar…</button>':""}</div>
   <p class="foot">Si cambias el levantamiento, vuelve a copiar el enlace: el anterior queda con la versión antigua.</p></div>`);
  document.getElementById("bk").onclick=()=>goTab();
  document.getElementById("cp").onclick=async()=>{try{await navigator.clipboard.writeText(url);toast("Enlace copiado")}catch(e){prompt("Copia este enlace:",url)}};
@@ -915,7 +945,7 @@ async function screenView(str){
  readOnly=true;
  let d;try{d=await unpack(str)}catch(e){setBottom(`<div class="card"><h2>Enlace incompleto</h2><p>Pide que te lo envíen de nuevo.</p></div>`);return}
  current={nombre:d.n,limite:d.l,accesos:(d.a||[]).map(([lat,lng,tipo,nombre,nota])=>({lat,lng,tipo,nombre,nota})),
-  tramos:(d.t||[]).map(([nombre,coords,nota,cupo,abierto])=>({nombre,coords,nota,cupo,abierto})),caminos:(d.c||[]).map(([nombre,coords,estado,fecha,nota])=>({nombre,coords,estado,fecha,nota})),rutas:(d.r||[]).map(([nombre,coords])=>({nombre,coords})),reglas:d.g||"",contacto:d.k||"",ejemplo:!!d.e,predios:(d.p||[]).map(([rol,ha,coords])=>({rol,ha,coords}))};
+  tramos:(d.t||[]).map(([nombre,coords,nota,cupo,abierto])=>({nombre,coords,nota,cupo,abierto})),caminos:(d.c||[]).map(([nombre,coords,estado,fecha,nota])=>({nombre,coords,estado,fecha,nota})),rutas:(d.r||[]).map(([nombre,coords])=>({nombre,coords})),reglas:d.g||"",contacto:d.k||"",ejemplo:!!d.e,predios:(d.p||[]).map(([rol,ha,coords])=>({rol,ha,coords})),snap:d.s||null,d0:d.d0||null,operadores:(d.o||[]).map(n=>({nombre:n}))};
  document.title=current.nombre+" · AnglerMap";
  render(true);viewHome();refreshLayers();
 }
@@ -930,11 +960,54 @@ function viewHome(){
  const cupoTot=c.tramos.filter(t=>t.abierto!==false).reduce((s,t)=>s+(+t.cupo||0),0);
  if(c.rutas.length)chips.push(`<span class="chip"><i style="background:${COLORS.ruta}"></i>${c.rutas.length} ruta${c.rutas.length>1?"s":""}</span>`);
  setBottom(`<div class="card vcard"><div class="chips">${chips.join("")}</div>
+  ${viewAgenda()}
   ${c.tramos.length?`<h2>Sectores de pesca</h2>${c.tramos.map(t=>`<div class="kv"><span>${esc(secName(t.nombre,c))}</span><b>${t.abierto===false?'<span style="color:var(--alerta)">Cerrado</span>':(t.cupo??"–")+(+t.cupo===1?" pescador":" pescadores")}</b></div>`).join("")}<p style="margin:6px 0 12px">Cupo total abierto: <b>${cupoTot}</b> pescadores al día</p>`:""}
   ${(c.caminos||[]).length?`<h2>Caminos interiores</h2>${c.caminos.map(k=>{const st=ROAD_STATES[k.estado]||ROAD_STATES.bueno;return `<div class="kv"><span>${esc(k.nombre)}</span><b style="color:${st[2]}">${st[0]}<small style="color:var(--muted);font-weight:400"> ${fdate(k.fecha)}</small></b></div>`}).join("")}<div style="height:12px"></div>`:""}
   ${c.reglas?`<h2>Reglas</h2><div class="rules">${esc(c.reglas)}</div>`:""}
   ${c.contacto?`<p style="margin:10px 0 0"><b>Permisos:</b> ${esc(c.contacto)}</p>`:""}
   <div class="foot">${c.ejemplo?"Sectores, caminos, accesos y reservas son de ejemplo. ":""}Levantamiento territorial · AnglerMap${(c.predios||[]).length?" · Predios: SAG, cartografía referencial 1:50.000":""}</div></div>`);
+ const pc=document.getElementById("pc");if(pc)pc.onclick=()=>pedirCupo();
+ $bottom.querySelectorAll("[data-ag]").forEach(td=>td.onclick=()=>{const[a,b]=td.dataset.ag.split("|");pedirCupo(+a,b)});
+}
+function viewDays(){
+ const c=current;if(!c.snap||!c.d0)return null;
+ const off=Math.round((new Date(isoDay(0)+"T12:00")-new Date(c.d0+"T12:00"))/864e5);
+ const out=[];for(let i=Math.max(0,off);i<14;i++){const d=new Date(c.d0+"T12:00");d.setDate(d.getDate()+i);out.push({f:d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"),i})}
+ return out;
+}
+function viewAgenda(){
+ const c=current,vd=viewDays();
+ if(!vd||!vd.length||!c.tramos.length)return c.snap?`<p>La disponibilidad de este enlace ya venció. Pide uno nuevo.</p>`:"";
+ const idx=Object.fromEntries(vd.map(x=>[x.f,x.i]));
+ return `<h2>Disponibilidad</h2><p style="margin:0 0 4px">Toca un día verde o amarillo para pedir cupo. Actualizado al ${fday(c.d0)}.</p>
+  ${agenda(c,0,(t,f)=>{const ti=c.tramos.indexOf(t);return (c.snap[ti]||[])[idx[f]]??0},true,vd.map(x=>x.f))}
+  <button class="primary" id="pc">Pedir cupo</button>`;
+}
+function pedirCupo(ti,f){
+ const c=current,vd=viewDays()||[];if(!vd.length)return;
+ const idx=Object.fromEntries(vd.map(x=>[x.f,x.i]));
+ const lib=(t,fe)=>(c.snap[t]||[])[idx[fe]]??0;
+ f=f||vd[0].f;ti=ti??c.tramos.findIndex((t,i)=>t.abierto!==false&&lib(i,f)>0);if(ti<0)ti=0;
+ side(`<h2>Pedir cupo</h2><p>Arma la solicitud y envíala al administrador. Él la aprueba en su app.</p>
+  <label class="lbl">Operador o nombre</label>${(c.operadores||[]).length?`<select id="pq">${c.operadores.map(o=>`<option>${esc(o.nombre)}</option>`).join("")}<option value="">Otro…</option></select>`:""}<input type="text" id="pqo" placeholder="Tu nombre o empresa" ${(c.operadores||[]).length?'class="hidden"':""}>
+  <label class="lbl">Día</label><select id="pf">${vd.map(x=>`<option value="${x.f}" ${x.f===f?"selected":""}>${fday(x.f)}</option>`).join("")}</select>
+  <label class="lbl">Sector</label><select id="ps"></select>
+  <label class="lbl">Pescadores</label><input id="pn" type="number" min="1" value="2">
+  <label class="lbl">Nota (opcional)</label><input type="text" id="pt" placeholder="Ej: llegamos 9:00, 1 guía">
+  <button class="primary" id="pgo">Preparar mensaje</button><div id="pout"></div>`);
+ const $=id=>document.getElementById(id);
+ const fillS=()=>{const fe=$("pf").value;$("ps").innerHTML=c.tramos.map((t,i)=>{const l=lib(i,fe),off=t.abierto===false||l<=0;return `<option value="${i}" ${off?"disabled":""} ${i===ti&&!off?"selected":""}>${esc(secName(t.nombre,c))} · ${t.abierto===false?"cerrado":l>0?l+" libres":"lleno"}</option>`}).join("")};
+ fillS();$("pf").onchange=()=>{ti=+$("ps").value;fillS()};
+ if($("pq"))$("pq").onchange=()=>$("pqo").classList.toggle("hidden",$("pq").value!=="");
+ $("pgo").onclick=()=>{
+  const who=($("pq")&&$("pq").value)||$("pqo").value.trim();if(!who){toast("Escribe tu nombre o empresa");return}
+  const i=+$("ps").value,n=Math.max(1,+$("pn").value||1),l=lib(i,$("pf").value);
+  if(n>l){toast("Ese sector tiene "+l+" cupos libres ese día");return}
+  const msg=`Hola, soy ${who}. Pido cupo en ${c.nombre}: ${secName(c.tramos[i].nombre,c)}, ${fday($("pf").value)}, ${n} pescador${n>1?"es":""}.${$("pt").value.trim()?" "+$("pt").value.trim():""} (Solicitud desde AnglerMap)`;
+  const ph=(c.contacto||"").replace(/[^\d+]/g,"").replace(/^\+/,"");
+  $("pout").innerHTML=`<div class="rules" style="margin-top:10px">${esc(msg)}</div>${ph.length>=8?`<a class="primary" style="display:block;text-align:center;text-decoration:none" target="_blank" href="https://wa.me/${ph}?text=${encodeURIComponent(msg)}">Enviar por WhatsApp</a>`:`<button class="primary" id="pcp">Copiar mensaje</button><p style="font-size:12px">Este campo aún no tiene teléfono cargado: copia el mensaje y envíalo a ${esc(c.contacto||"la administración")}.</p>`}`;
+  const cp=$("pcp");if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(msg);toast("Mensaje copiado")}catch(e){prompt("Copia el mensaje:",msg)}};
+ };
 }
 function showInfo(title,nota,sub){
  side(`<h2>${esc(title)}</h2><p>${esc(sub)}</p>${nota?`<div class="rules">${esc(nota)}</div>`:""}`);
