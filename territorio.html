@@ -110,12 +110,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .item small{color:var(--muted)}
 .item .chev{margin-left:auto;color:var(--muted);font-size:20px}
 
-input[type=text],input[type=number],textarea,select{width:100%;background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px;margin-bottom:12px;outline:none}
+input[type=text],input[type=number],input[type=date],textarea,select{width:100%;background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px;margin-bottom:12px;outline:none}
 input:focus,textarea:focus,select:focus{border-color:var(--rio)}
 textarea{min-height:120px;resize:vertical;line-height:1.45}
 label.lbl{display:block;color:var(--muted);font-size:13px;font-weight:600;margin:0 0 6px}
 .seg{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
 .seg button{flex:1;min-width:70px;height:42px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:600}
+#rop button{height:auto;min-height:40px;padding:6px 10px;flex:1 1 40%;line-height:1.2}
 .seg button.on{border-color:var(--ink);background:var(--ink);color:var(--paper)}
 
 /* Vista compartida */
@@ -418,7 +419,7 @@ function screenHome(){
  document.getElementById("mc").onclick=screenCampos;document.getElementById("op").onclick=openPilot;
 }
 const PILOT={nombre:"Osiana",id:"ID_05813",rol:"5111-015"};
-const DEMO_V=4;
+const DEMO_V=5;
 async function seedPilot(){
  if(!sagLoaded){try{const d=await(await fetch("data/sag/laguna_blanca_reference.geojson")).json();sagFeatures=d.features||[];sagLoaded=true}catch(e){}}
  const f=sagFeatures.find(x=>x.properties.angler_id===PILOT.id);
@@ -427,7 +428,7 @@ async function seedPilot(){
  try{const d=await(await fetch("data/demo/osiana.json")).json();
   c.ejemplo=true;c.demoV=DEMO_V;c.accesos=d.accesos.map(a=>Object.assign({id:uid()},a));c.tramos=d.tramos.map(t=>Object.assign({id:uid()},t));
   (d.predios_extra||[]).forEach(id=>{const g=sagFeatures.find(x=>x.properties.angler_id===id);if(g&&!c.predios.some(p=>p.id===id))c.predios.push({id,rol:g.properties.rol,ha:g.properties.ha_sag||0,coords:predioCoords(g)})});
-  c.caminos=d.caminos.map(k=>Object.assign({id:uid(),fecha:Date.now()-864e5*3},k));c.reglas=d.reglas;c.contacto=d.contacto;c.reservas=d.reservas.map(r=>{const x=Object.assign({},r);if(x.d!==undefined){x.fecha=isoDay(x.d);delete x.d}return x});}catch(e){}
+  c.caminos=d.caminos.map(k=>Object.assign({id:uid(),fecha:Date.now()-864e5*3},k));c.reglas=d.reglas;c.contacto=d.contacto;c.operadores=d.operadores||[];c.reservas=d.reservas.map(r=>{const x=Object.assign({},r);if(x.d!==undefined){x.fecha=isoDay(x.d);delete x.d}return x});}catch(e){}
  db.campos.push(c);save();openCampo(c.id);
 }
 function openPilot(){const c=db.campos.find(c=>(c.predios||[]).some(p=>p.id===PILOT.id));if(c&&((c.ejemplo&&c.demoV===DEMO_V)||(!c.ejemplo&&c.tramos.length)))openCampo(c.id);else{if(c)db.campos=db.campos.filter(x=>x!==c);seedPilot()}}
@@ -540,6 +541,16 @@ function accesoDetail(a){
  document.getElementById("ed").onclick=()=>{closeSide();openAcceso(a)};
  wxInto("wxd",[a.lat,a.lng]);
 }
+function operadoresSide(){
+ const c=current;c.operadores=c.operadores||[];const [s0,s1]=season();
+ const st=o=>{const rs=(c.reservas||[]).filter(r=>(r.operador===o.nombre||String(r.quien).startsWith(o.nombre))&&r.estado==="confirmada"&&r.fecha>=s0&&r.fecha<=s1);return[rs.length,rs.reduce((s,r)=>s+(+r.pescadores||0),0),rs.filter(r=>r.fecha>=isoDay(0)).length]};
+ side(`<h2>Operadores autorizados</h2><p>Empresas y guías que pueden reservar en ${esc(c.nombre)}.</p>
+  ${c.operadores.map((o,i)=>{const [n,p,f]=st(o);return `<div class="who"><div class="av">${initials(o.nombre)}</div><div class="tx"><b>${esc(o.nombre)}</b><small>${n} reserva${n===1?"":"s"} esta temporada · ${p} días de pesca${f?" · "+f+" próxima"+(f>1?"s":""):""}</small></div><button class="act" data-rq="${i}">Reservar</button></div>`}).join("")||"<p>Aún no hay operadores.</p>"}
+  <label class="lbl" style="margin-top:16px">Agregar operador</label><div class="row"><input type="text" id="onm" maxlength="60" placeholder="Nombre de la empresa o guía" style="margin:0"><button class="secondary" id="oad" style="flex:0 0 auto">Agregar</button></div>
+  ${c.ejemplo?'<div class="src">Las reservas de cada operador son de ejemplo.</div>':""}`);
+ $side.querySelectorAll("[data-rq]").forEach(b=>b.onclick=()=>{closeSide();newReserva(null,c.operadores[+b.dataset.rq].nombre)});
+ document.getElementById("oad").onclick=()=>{const v=document.getElementById("onm").value.trim();if(!v)return;c.operadores.push({nombre:v,contacto:""});touch();operadoresSide()};
+}
 let tabNow="hoy";
 function isoDay(off){const d=new Date();d.setDate(d.getDate()+off);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function hhmm(){const d=new Date();return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}
@@ -624,11 +635,12 @@ function screenCampoTab(){
  const it=(id,t,sub)=>`<button class="item" id="${id}"><div><b>${t}</b><small>${sub}</small></div><span class="chev">›</span></button>`;
  dock("campo",`<h2 style="margin:6px 0 2px;font-size:20px;font-variation-settings:var(--wide)">${esc(current.nombre)}</h2><p style="color:var(--muted);margin:0 0 6px">${summary(current)}</p>
   ${it("c-sh","Compartir mapa","Enlace de solo lectura para el dueño, guías o pescadores")}
+  ${it("c-op","Operadores autorizados",(current.operadores||[]).length?(current.operadores||[]).map(o=>esc(o.nombre)).join(", "):"Empresas y guías que pueden reservar")}
   ${it("c-rg","Reglas y contacto",current.reglas?esc(current.reglas.split("\n")[0])+"…":"Aún sin reglas")}
   ${it("c-cp","Capas del mapa","Predios, ríos, caminos públicos, caudal, clima")}
   ${it("c-dt","Nombre del campo","Cambiar nombre o borrar el campo")}
   ${it("c-mc","Mis campos","Ver todos los campos y respaldos")}`);
- document.getElementById("c-sh").onclick=screenShare;document.getElementById("c-rg").onclick=screenReglas;
+ document.getElementById("c-sh").onclick=screenShare;document.getElementById("c-op").onclick=operadoresSide;document.getElementById("c-rg").onclick=screenReglas;
  document.getElementById("c-cp").onclick=screenCapas;document.getElementById("c-dt").onclick=screenCampo;document.getElementById("c-mc").onclick=screenCampos;
 }
 
@@ -756,20 +768,21 @@ function screenReservas(){
  $bottom.querySelectorAll("[data-no]").forEach(b=>b.onclick=()=>{current.reservas[+b.dataset.no].estado="rechazada";touch();screenReservas()});
  document.getElementById("nr").onclick=newReserva;
 }
-function newReserva(pre){
+function newReserva(pre,quien){
  if(!current.tramos.length){toast("Primero crea un sector del río");return}
  const hoy=new Date();hoy.setDate(hoy.getDate()+1);const def=hoy.getFullYear()+"-"+String(hoy.getMonth()+1).padStart(2,"0")+"-"+String(hoy.getDate()).padStart(2,"0");
  setBottom(`<div class="card"><h2>Nueva reserva</h2>
-  <label class="lbl">Quién</label><input type="text" id="rq" placeholder="Nombre o empresa" maxlength="60">
+  <label class="lbl">Quién</label>${(current.operadores||[]).length?`<div class="seg" id="rop">${current.operadores.map(o=>`<button type="button" class="${o.nombre===quien?"on":""}">${esc(o.nombre)}</button>`).join("")}</div>`:""}<input type="text" id="rq" placeholder="O escribe un nombre" maxlength="60" value="${esc(quien||"")}">
   <label class="lbl">Fecha</label><input type="text" id="rf" value="${def}" inputmode="numeric" placeholder="AAAA-MM-DD">
   <label class="lbl">Sector</label><select id="rs">${current.tramos.map(t=>`<option ${t.abierto===false?"disabled":""} ${t.nombre===pre?"selected":""}>${esc(t.nombre)}</option>`).join("")}</select>
   <label class="lbl">Pescadores</label>${stepper("rp",1)}
   <div class="row"><button class="secondary" id="cx">Cancelar</button><button class="primary" style="height:46px" id="ok">Confirmar</button></div></div>`);
  bindStepper("rp",1,20);
+ document.querySelectorAll("#rop button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#rop button").forEach(x=>x.classList.remove("on"));b.classList.add("on");document.getElementById("rq").value=b.textContent});
  document.getElementById("rf").type="date";
  document.getElementById("cx").onclick=screenReservas;
  document.getElementById("ok").onclick=()=>{
-  const r={fecha:document.getElementById("rf").value,sector:document.getElementById("rs").value,pescadores:+document.getElementById("rp").textContent,quien:document.getElementById("rq").value.trim()||"Sin nombre",estado:"confirmada",nota:"Registrada por teléfono"};
+  const r={fecha:document.getElementById("rf").value,sector:document.getElementById("rs").value,pescadores:+document.getElementById("rp").textContent,quien:document.getElementById("rq").value.trim()||"Sin nombre",operador:(current.operadores||[]).some(o=>o.nombre===document.getElementById("rq").value.trim())?document.getElementById("rq").value.trim():undefined,estado:"confirmada",nota:"Registrada por teléfono"};
   const t=current.tramos.find(x=>x.nombre===r.sector);if(!r.fecha){toast("Falta la fecha");return}
   if(r.pescadores>(+t.cupo||0)-usados(r.fecha,r.sector)){toast("No hay cupo en ese sector para esa fecha");return}
   current.reservas.push(r);touch();toast("Reserva registrada");screenReservas()};
