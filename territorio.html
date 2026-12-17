@@ -297,7 +297,7 @@ async function seedPilot(){
   c.caminos=d.caminos.map(k=>Object.assign({id:uid(),fecha:Date.now()-864e5*3},k));c.reglas=d.reglas;c.contacto=d.contacto;c.reservas=d.reservas;}catch(e){}
  db.campos.push(c);save();openCampo(c.id);
 }
-function openPilot(){const c=db.campos.find(c=>(c.predios||[]).some(p=>p.id===PILOT.id));if(c)openCampo(c.id);else seedPilot()}
+function openPilot(){const c=db.campos.find(c=>(c.predios||[]).some(p=>p.id===PILOT.id));if(c&&(c.ejemplo||c.tramos.length))openCampo(c.id);else{if(c)db.campos=db.campos.filter(x=>x!==c);seedPilot()}}
 function screenCampos(){
  backTo=screenHome;
  const list=db.campos.slice().sort((a,b)=>b.editado-a.editado);
