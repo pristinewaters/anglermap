@@ -80,7 +80,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .who .tx{flex:1;min-width:0}
 .who b{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .who small{color:var(--muted);display:block}
-.who .act{height:38px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:650;font-size:13px;padding:0 12px;flex-shrink:0}
+.who .act,.req .act{height:38px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:650;font-size:13px;padding:0 12px;flex-shrink:0}
 .alert{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;padding:14px;border-radius:14px;border:0;background:var(--ink);color:var(--paper);text-align:left}
 .alert b{font-size:22px;font-weight:850;font-variation-settings:var(--wide);min-width:26px}
 .alert span{flex:1;font-weight:650}.alert small{display:block;opacity:.7;font-weight:400}.alert svg{width:20px;height:20px;flex-shrink:0}
@@ -163,6 +163,8 @@ label.lbl{display:block;color:var(--muted);font-size:13px;font-weight:600;margin
 .pin{width:22px;height:22px;border-radius:50%;background:var(--paper);border:2px solid var(--ink);display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.5)}
 .pin svg{width:13px;height:13px}
 .pin.pub{background:#1E6FD9;border-color:#fff;color:#fff;width:26px;height:26px}
+.pq{min-width:22px;height:22px;border-radius:11px;background:var(--coiron);color:#17201C;font-size:12px;font-weight:800;display:grid;place-items:center;padding:0 6px;margin-right:4px}
+.req{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.req small{display:block;color:var(--muted);font-size:13px}.act.ok{background:var(--ink);color:#fff}.act:disabled{opacity:.35}
 .feed{display:flex;flex-direction:column}.fe{display:grid;grid-template-columns:10px 1fr auto;gap:10px;align-items:start;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 0;cursor:pointer;font-size:14px}.fe i{width:8px;height:8px;border-radius:50%;margin-top:6px}.fe small{color:var(--muted);font-size:12px;white-space:nowrap}
 .note{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:#fff;font-size:14px}.note .nh{font-size:12px;font-weight:700;margin-bottom:4px;display:flex;gap:4px}.note .nh small{margin-left:auto;color:var(--muted);font-weight:400}.nx{background:none;border:0;color:var(--alerta);font-size:12px;padding:4px 0 0;cursor:pointer}
 .step{display:flex;align-items:center;gap:14px;margin-bottom:12px}.step button{width:48px;height:44px;font-size:22px}.step b{font-size:24px;min-width:30px;text-align:center}
@@ -413,7 +415,7 @@ function render(fit){
   c.tramos.forEach(t=>{const g=hoyR.filter(r=>r.sector===t.nombre);if(!g.length)return;const n=g.reduce((s,r)=>s+(+r.pescadores||0),0),dentro=g.some(r=>r.llegada);
    const mid=t.coords[Math.floor(t.coords.length*.2)];
    L.marker(mid,{icon:L.divIcon({className:"",iconSize:[0,0],html:`<div class="ppl" style="${dentro?"":"background:#fff;color:var(--calafate);border-color:var(--calafate)"}">${ICON.person}${n}</div>`}),zIndexOffset:900}).addTo(layer)
-    .on("click",e=>{L.DomEvent.stop(e);screenHoy()}).bindTooltip(g.map(r=>esc(r.quien)).join(", ")+(dentro?" · en el sector":" · llega hoy"),{direction:"top",offset:[0,-18],className:"lab"})})}
+    .on("click",e=>{L.DomEvent.stop(e);sectorDetail(t,true)}).bindTooltip(g.map(r=>esc(r.quien)).join(", ")+(dentro?" · en el sector":" · llega hoy"),{direction:"top",offset:[0,-18],className:"lab"})})}
  if(fit&&bounds.length)map.fitBounds(bounds,pads());
 }
 
@@ -448,7 +450,7 @@ function screenHome(){
  document.getElementById("mc").onclick=screenCampos;document.getElementById("op").onclick=openPilot;
 }
 const PILOT={nombre:"Osiana",id:"ID_05813",rol:"5111-015"};
-const DEMO_V=9;
+const DEMO_V=10;
 async function seedPilot(){
  if(!sagLoaded){try{const d=await(await fetch("data/sag/laguna_blanca_reference.geojson")).json();sagFeatures=d.features||[];sagLoaded=true}catch(e){}}
  const f=sagFeatures.find(x=>x.properties.angler_id===PILOT.id);
@@ -534,23 +536,37 @@ function sectorDetail(t,fly){
  if(fly)map.fitBounds(t.coords,Object.assign(pads(),{maxZoom:14}));
  const mid=t.coords[Math.floor(t.coords.length/2)];
  const gente=R.filter(r=>r.fecha===hoy&&r.estado==="confirmada"&&r.sector===t.nombre);
- const prox=R.filter(r=>r.sector===t.nombre&&r.fecha>hoy&&r.estado!=="rechazada").sort((a,b)=>a.fecha.localeCompare(b.fecha)).slice(0,4);
+ const prox=R.filter(r=>r.sector===t.nombre&&r.fecha>hoy&&r.estado==="confirmada").sort((a,b)=>a.fecha.localeCompare(b.fecha)).slice(0,5);
+ const pedidos=R.filter(r=>r.sector===t.nombre&&r.fecha>=hoy&&r.estado==="pendiente").sort((a,b)=>a.fecha.localeCompare(b.fecha));
+ const [s0,s1]=season(),temp=R.filter(r=>r.sector===t.nombre&&r.estado==="confirmada"&&r.fecha>=s0&&r.fecha<=s1),tsum=f=>temp.reduce((a,r)=>a+f(r),0);
+ const ultInf=R.filter(r=>r.sector===t.nombre&&r.informe).sort((a,b)=>b.fecha.localeCompare(a.fecha))[0];
+ const notasS=(c.notas||[]).filter(n=>n.sector===t.nombre);
+ const sevs=feedEvents().filter(e=>e[4]===t.nombre).slice(0,5);
  const [park,pd]=nearest(mid,c.accesos.filter(a=>a.tipo==="estacionamiento"),a=>[a.lat,a.lng]);
  const [road]=park?nearest([park.lat,park.lng],c.caminos||[],k=>k.coords.reduce((b,p)=>map.distance([park.lat,park.lng],p)<map.distance([park.lat,park.lng],b)?p:b)):[null];
  const rs=road?ROAD_STATES[road.estado]||ROAD_STATES.bueno:null;
  const sm=semaforo(t);
  side(`<h2><span class="num" style="display:inline-grid;width:30px;height:30px;margin-right:8px;vertical-align:3px;background:${SEMA[sm.k][1]};color:${sm.k==="ocupado"||sm.k==="cerrado"?"#fff":"#17201C"}">${c.tramos.indexOf(t)+1}</span>Sector ${c.tramos.indexOf(t)+1}<small style="display:block;font-size:15px;color:var(--muted);font-weight:600;font-variation-settings:normal;margin-top:2px">${esc(String(t.nombre).replace(/^Sector\s+/i,""))}</small></h2>
   <span class="st" style="background:${SEMA[sm.k][1]};color:${sm.k==="reservado"||sm.k==="libre"?"#17201C":"#fff"}">${SEMA[sm.k][0]} · ${esc(sm.sub)}</span><span class="st inf">${fmtKm(lengthKm(t.coords))} de río</span>${t.tarifa?`<span class="st inf">${clp(t.tarifa)} por pescador</span>`:""}
-  <div class="sec" style="margin-top:6px">Hoy</div>
-  ${open?`<div class="kv"><span>Cupos ocupados</span><b>${u} de ${cu}</b></div>`:""}
-  ${gente.length?gente.map(r=>`<div class="who"><div class="av ${r.llegada?"":"wait"}">${r.pescadores>1?r.pescadores:initials(r.quien)}</div><div class="tx"><b>${esc(r.quien)}</b><small>${r.salida?"Salió "+r.salida:r.llegada?"En el sector desde las "+r.llegada:"Llega hoy"+(r.hora?" a las "+r.hora:"")}</small></div></div>`).join(""):`<p style="margin:8px 0 0">${open?"Nadie reservado hoy.":"Sector cerrado."}</p>`}
+  <div class="sec" style="margin-top:6px">Hoy${open?` · ${u} de ${cu} cupos`:""}</div>
+  ${gente.length?gente.map(r=>`<div class="who"><div class="av ${r.llegada?"":"wait"}" style="${r.salida?"background:var(--paper2);color:var(--muted)":""}">${r.pescadores>1?r.pescadores:initials(r.quien)}</div><div class="tx"><b>${esc(r.quien)}</b><small>${r.salida?"Salió "+r.salida+(r.peces!=null?" · "+r.peces+" peces":""):r.llegada?"Pescando desde las "+r.llegada:"Llega hoy"+(r.hora?" a las "+r.hora:"")}</small></div>${r.salida?"":r.llegada?`<button class="act" data-sout="${R.indexOf(r)}">Salida</button>`:`<button class="act" data-sin="${R.indexOf(r)}">Llegó</button>`}</div>`).join(""):`<p style="margin:8px 0 0">${open?"Nadie reservado hoy.":"Sector cerrado."}</p>`}
+  ${pedidos.length?`<div class="sec">Solicitudes por responder</div>${pedidos.map(r=>{const l=cu-usados(r.fecha,t.nombre),ok=l>=r.pescadores;return `<div class="req"><div><b>${esc(r.quien.replace(/\s*\(.*\)/,""))}</b><small>${fday(r.fecha)} · ${r.pescadores} pescador${r.pescadores>1?"es":""} · ${ok?`<span style="color:var(--lenga)">hay cupo</span>`:`<span style="color:var(--alerta)">sin cupo (quedan ${Math.max(0,l)})</span>`}</small></div><button class="act" data-sno="${R.indexOf(r)}">No</button><button class="act ok" data-sok="${R.indexOf(r)}" ${ok?"":"disabled"}>Aprobar</button></div>`}).join("")}`:""}
+  ${prox.length?`<div class="sec">Próximas reservas</div>${prox.map(r=>`<div class="kv"><span>${fday(r.fecha)}</span><b>${esc(r.quien.replace(/\s*\(.*\)/,""))} · ${r.pescadores}</b></div>`).join("")}`:""}
+  <div class="sec">Temporada en este sector</div>
+  <div class="stats"><div class="stat money"><b>${clp(tsum(r=>(+r.pescadores||0)*(+t.tarifa||0)))}</b><small>ingresos</small></div><div class="stat"><b>${tsum(r=>+r.pescadores||0)}</b><small>días de pesca</small></div><div class="stat"><b>${tsum(r=>+r.peces||0)}</b><small>peces</small></div></div>
+  ${ultInf?`<div class="kv"><span>Último informe · ${fday(ultInf.fecha)}</span><b>${esc(ultInf.informe)}</b></div>`:""}
+  ${park?`<div class="sec">Cómo llegar</div><div class="kv"><span>Estacionamiento</span><b>a ${pd<1000?Math.round(pd/10)*10+" m":fmtKm(pd/1000)} del río</b></div>${road?`<div class="kv"><span>${esc(road.nombre)}</span><b style="color:${rs[2]}">${rs[0]}</b></div>`:""}`:""}
   <div class="sec">Clima en el sector</div><div id="wxd"><div class="src">Cargando…</div></div>
-  ${park?`<div class="sec">Cómo llegar</div><div class="kv"><span>Estacionamiento</span><b>${esc(park.nombre)} · ${pd<1000?Math.round(pd/10)*10+" m":fmtKm(pd/1000)} del río</b></div>${park.nota?`<div class="kv"><span>Nota</span><b>${esc(park.nota)}</b></div>`:""}${road?`<div class="kv"><span>${esc(road.nombre)}</span><b style="color:${rs[2]}">${rs[0]}${road.fecha?` <small style="color:var(--muted);font-weight:400">${fdate(road.fecha)}</small>`:""}</b></div>`:""}`:""}
-  ${prox.length?`<div class="sec">Próximas reservas</div>${prox.map(r=>`<div class="kv"><span>${fday(r.fecha)} · ${esc(r.quien)}</span><b>${r.pescadores} <span class="tag ${r.estado}">${r.estado==="pendiente"?"Por aprobar":"Confirmada"}</span></b></div>`).join("")}`:""}
-  ${t.nota?`<div class="sec">Notas</div><div class="rules">${esc(t.nota)}</div>`:""}
+  ${(t.nota||notasS.length)?`<div class="sec">Notas</div>${t.nota?`<div class="rules">${esc(t.nota)}</div>`:""}${notasS.map(n=>`<div class="note"><div class="nh"><span style="color:${(NOTE_TAGS[n.tag]||NOTE_TAGS.campo)[1]}">${(NOTE_TAGS[n.tag]||NOTE_TAGS.campo)[0]}</span><small>${ago(n.t)}</small></div><div>${esc(n.texto)}</div></div>`).join("")}`:""}
+  ${sevs.length?`<div class="sec">Movimiento</div>${feedHtml(sevs)}`:""}
   <div class="row" style="margin-top:16px"><button class="secondary" id="ed">Editar sector</button>${open?'<button class="primary" style="height:46px" id="nr2">Anotar reserva</button>':""}</div>`);
  document.getElementById("ed").onclick=()=>{closeSide();openTramo(t)};
  const nr=document.getElementById("nr2");if(nr)nr.onclick=()=>{closeSide();newReserva(t.nombre)};
+ const again=()=>{touch();sectorDetail(t);if(tabNow==="hoy")screenHoy()};
+ $side.querySelectorAll("[data-sin]").forEach(b=>b.onclick=()=>{R[+b.dataset.sin].llegada=hhmm();toast("Llegada registrada");again()});
+ $side.querySelectorAll("[data-sout]").forEach(b=>b.onclick=()=>salidaSide(R[+b.dataset.sout]));
+ $side.querySelectorAll("[data-sok]").forEach(b=>b.onclick=()=>{const r=R[+b.dataset.sok];r.estado="confirmada";r.resp=Date.now();toast("Reserva aprobada");again()});
+ $side.querySelectorAll("[data-sno]").forEach(b=>b.onclick=()=>{const r=R[+b.dataset.sno];r.estado="rechazada";r.resp=Date.now();toast("Solicitud rechazada");again()});
  wxInto("wxd",mid);
 }
 function caminoDetail(k){
@@ -642,28 +658,38 @@ function screenHoy(){
  const cnt={libre:0,reservado:0,ocupado:0,cerrado:0};c.tramos.forEach(t=>cnt[semaforo(t).k]++);
  const semaBar=`<div class="sema">${Object.entries(SEMA).map(([k,[l,col]])=>`<div><i style="background:${col}"></i><b>${cnt[k]}</b><small>${l}${cnt[k]===1?"":"s"}</small></div>`).join("")}</div>`;
  const sectores=c.tramos.map(t=>{const u=usados(hoy,t.nombre),cu=+t.cupo||0,cerr=t.abierto===false,sm=semaforo(t);
-  return `<button class="srow" data-go="${esc(t.nombre)}"><span class="num" style="background:${SEMA[sm.k][1]};color:${sm.k==="ocupado"||sm.k==="cerrado"?"#fff":"#17201C"}">${c.tramos.indexOf(t)+1}</span><div class="tx"><b>${esc(secName(t.nombre))}</b><small><span style="color:${SEMA[sm.k][2]};font-weight:700">${SEMA[sm.k][0]}</span> · ${esc(sm.sub)}${cerr?"":` · ${u} de ${cu} cupos`}</small></div><span class="chev">›</span></button>`}).join("");
+  const pq=R.filter(r=>r.estado==="pendiente"&&r.sector===t.nombre&&r.fecha>=hoy).length;
+  return `<button class="srow" data-go="${esc(t.nombre)}"><span class="num" style="background:${SEMA[sm.k][1]};color:${sm.k==="ocupado"||sm.k==="cerrado"?"#fff":"#17201C"}">${c.tramos.indexOf(t)+1}</span><div class="tx"><b>${esc(secName(t.nombre))}</b><small><span style="color:${SEMA[sm.k][2]};font-weight:700">${SEMA[sm.k][0]}</span> · ${esc(sm.sub)}${cerr?"":` · ${u}/${cu}`}</small></div>${pq?`<span class="pq" title="Solicitudes por responder">${pq}</span>`:""}<span class="chev">›</span></button>`}).join("");
  dock("hoy",`<div class="date"><span>${fecha[0].toUpperCase()+fecha.slice(1)}</span><span class="w">${w}</span></div>
   <div class="big">${n?`${n} pescador${n>1?"es":""} en el campo`:"Nadie en el campo"}<small>${nv?`${nv} más llega${nv>1?"n":""} hoy`:"No hay más llegadas hoy"} · ${usadosHoy} de ${cupoHoy} cupos ocupados</small></div>
-  <div class="sec">Sectores ahora</div>${semaBar}${sectores}
+  <div class="sec">Sectores ahora · toca uno para ver su actividad</div>${semaBar}${sectores}
   ${pend()?`<button class="alert" id="gp"><b>${pend()}</b><span>Solicitud${pend()>1?"es":""} por responder<small>Revisa cupo y aprueba en un toque</small></span>${ICON.back.replace("M15 5l-7 7 7 7","M9 5l7 7-7 7")}</button>`:""}
-  ${dentro.length?`<div class="sec">En el campo ahora</div>${dentro.map(r=>who(r,idx(r),"in")).join("")}`:""}
-  ${vienen.length?`<div class="sec">Llegan hoy</div>${vienen.map(r=>who(r,idx(r),"wait")).join("")}`:""}
-  ${fuera.length?`<div class="sec">Ya salieron</div>${fuera.map(r=>who(r,idx(r),"out")).join("")}`:""}
   <div class="sec">Temporada ${season()[2]}–${String(season()[2]+1).slice(2)}</div>
-  <div class="stats" style="grid-template-columns:1fr 1fr"><div class="stat money"><b>${clp(cobrado)}</b><small>ingresos de días ya pescados</small></div><div class="stat"><b>${clp(porCobrar)}</b><small>reservado por venir</small></div></div>
-  <div class="stats" style="margin-top:8px;grid-template-columns:repeat(4,1fr)"><div class="stat"><b>${dp}</b><small>días de pesca</small></div><div class="stat"><b>${temp.length}</b><small>reservas</small></div><div class="stat"><b>${peces}</b><small>peces</small></div><div class="stat"><b>${respT}</b><small>respondes en</small></div></div>
-  ${feed()}
-  <button class="item" id="gn" style="margin-top:10px"><div><b>Libreta de notas</b><small>${(c.notas||[]).length?esc((c.notas[0].texto||"").slice(0,60))+"…":"Anota lo que pasa en el campo"}</small></div><span class="chev">›</span></button>
+  <div class="stats"><div class="stat money"><b>${clp(ingresos)}</b><small>ingresos</small></div><div class="stat"><b>${dp}</b><small>días de pesca</small></div><div class="stat"><b>${peces}</b><small>peces</small></div></div>
+  <button class="item" id="gf" style="margin-top:10px"><div><b>Movimiento reciente</b><small>${esc(feedLast())}</small></div><span class="chev">›</span></button>
+  <button class="item" id="gn"><div><b>Libreta de notas</b><small>${(c.notas||[]).length} notas</small></div><span class="chev">›</span></button>
   ${c.ejemplo?'<div class="src">Tarifas, reservas y personas son de ejemplo.</div>':""}
   `,`${n?n+" pescador"+(n>1?"es":"")+" en el campo":"Nadie en el campo"}${pend()?" · "+pend()+" por responder":""}`);
- const gp=document.getElementById("gp");if(gp)gp.onclick=screenReservas;document.getElementById("gn").onclick=()=>notasSide();
+ const gp=document.getElementById("gp");if(gp)gp.onclick=screenReservas;document.getElementById("gn").onclick=()=>notasSide();document.getElementById("gf").onclick=feedSide;
  $bottom.querySelectorAll("[data-fe]").forEach(b=>b.onclick=()=>{const r=R[+b.dataset.fe];if(r.estado==="pendiente")screenReservas();else{const t=c.tramos.find(x=>x.nombre===r.sector);if(t)sectorDetail(t,true)}});
  $bottom.querySelectorAll("[data-out]").forEach(b=>b.onclick=e=>{e.stopPropagation();salidaSide(R[+b.dataset.out])});
  $bottom.querySelectorAll("[data-in]").forEach(b=>b.onclick=e=>{e.stopPropagation();R[+b.dataset.in].llegada=hhmm();touch();toast("Llegada registrada");screenHoy()});
  $bottom.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{const t=c.tramos.find(x=>x.nombre===b.dataset.go);if(t)sectorDetail(t,true)});
 }
 function ago(t){const m=Math.round((Date.now()-t)/6e4);return m<1?"recién":m<60?"hace "+m+" min":m<1440?"hace "+Math.round(m/60)+" h":"hace "+Math.round(m/1440)+" d"}
+function feedEvents(){
+ const c=current,R=c.reservas||[],hoy=isoDay(0),ev=[];
+ const tm=h=>{const[a,b]=h.split(":");const d=new Date();d.setHours(+a,+b,0,0);return+d};
+ R.forEach((r,i)=>{const s=esc(secName(r.sector||"")||"sin sector");
+  if(r.creada)ev.push([r.creada,i,"var(--coiron)",`<b>${esc(r.quien)}</b> pidió ${r.pescadores} cupo${r.pescadores>1?"s":""} · ${s} · ${fday(r.fecha)}`,r.sector]);
+  if(r.resp)ev.push([r.resp,i,r.estado==="rechazada"?"var(--alerta)":"var(--lenga)",`${r.estado==="rechazada"?"Rechazaste":"Aprobaste"} a <b>${esc(r.quien)}</b> · ${s}`,r.sector]);
+  if(r.fecha===hoy&&r.llegada)ev.push([tm(r.llegada),i,SEMA.ocupado[1],`<b>${esc(r.quien)}</b> entró a ${s}`,r.sector]);
+  if(r.fecha===hoy&&r.salida)ev.push([tm(r.salida),i,SEMA.cerrado[1],`<b>${esc(r.quien)}</b> salió de ${s}${r.peces!=null?" · "+r.peces+" pec"+(r.peces==1?"":"es"):""}`,r.sector]);});
+ return ev.filter(e=>e[0]<=Date.now()).sort((a,b)=>b[0]-a[0]);
+}
+function feedLast(){const e=feedEvents()[0];return e?e[3].replace(/<[^>]+>/g,"")+" · "+ago(e[0]):"Sin movimiento"}
+function feedHtml(list){return `<div class="feed">${list.map(([t,i,col,tx])=>`<div class="fe"><i style="background:${col}"></i><span>${tx}</span><small>${ago(t)}</small></div>`).join("")||"<p>Sin movimiento.</p>"}</div>`}
+function feedSide(){side(`<h2>Movimiento reciente</h2><p>Solicitudes, aprobaciones, entradas y salidas.</p>${feedHtml(feedEvents().slice(0,25))}${current.ejemplo?'<div class="src">Movimiento de ejemplo.</div>':""}`)}
 function feed(){
  const c=current,R=c.reservas||[],hoy=isoDay(0),ev=[];
  const tm=h=>{const[a,b]=h.split(":");const d=new Date();d.setHours(+a,+b,0,0);return+d};

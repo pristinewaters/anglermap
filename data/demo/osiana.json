@@ -1528,16 +1528,6 @@
   },
   {
    "d": 0,
-   "sector": "Sector Los Pozones",
-   "pescadores": 2,
-   "quien": "Magallanes Fly Fishing (2 clientes)",
-   "operador": "Magallanes Fly Fishing",
-   "estado": "confirmada",
-   "llegada": "07:30",
-   "nota": "Guía: Claudio."
-  },
-  {
-   "d": 0,
    "sector": "Sector Cabecera",
    "pescadores": 1,
    "quien": "Flygonia (1 cliente)",
