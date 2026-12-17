@@ -203,6 +203,20 @@ body.detail .bottom{display:none}
  #side{left:auto;top:0;width:380px;max-height:none;border-radius:0;box-shadow:-2px 0 18px rgba(0,0,0,.22);padding:22px}
  #sbt{display:grid}
 }
+.num{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-weight:800;font-size:14px;flex-shrink:0}
+.sgrp{position:absolute;transform:translate(-12px,-12px);display:flex;align-items:center;gap:5px;white-space:nowrap;cursor:pointer}
+.snum{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-weight:800;font-size:13px;border:2px solid #10170f;box-shadow:0 1px 6px rgba(0,0,0,.5);flex-shrink:0}
+.sname{background:rgba(23,32,28,.85);color:#fff;font-size:11px;font-weight:650;padding:2px 6px;border-radius:5px}
+.zlo .sname{display:none}
+.dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;box-shadow:0 0 0 2px #fff,0 0 0 3px var(--line)}
+.sema{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 4px}
+.sema div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center}
+.sema i{display:block;width:12px;height:12px;border-radius:50%;margin:0 auto 4px}
+.sema b{display:block;font-size:20px;font-weight:800;font-variation-settings:var(--wide)}
+.sema small{color:var(--muted);font-size:11px}
+.legend{position:fixed;z-index:999;right:12px;top:calc(62px + env(safe-area-inset-top));background:var(--paper);border-radius:12px;padding:8px 10px;box-shadow:0 2px 10px rgba(0,0,0,.3);font-size:12px;font-weight:600;display:flex;flex-direction:column;gap:4px}
+.legend span{display:flex;align-items:center;gap:7px}.legend i{width:16px;height:5px;border-radius:3px}
+@media(min-width:760px){.legend{right:calc(var(--dw) + 12px)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -211,6 +225,7 @@ body.detail .bottom{display:none}
 <header class="top" id="top"></header>
 <section class="bottom" id="bottom"></section>
 <aside id="side" class="hidden"></aside>
+<div class="legend hidden" id="legend"></div>
 <div class="toast" id="toast"></div>
 <input type="file" id="fileIn" accept=".gpx,.kml,.kmz,application/gpx+xml,application/vnd.google-earth.kml+xml" class="hidden">
 <input type="file" id="backupIn" accept=".json,application/json" class="hidden">
@@ -307,6 +322,15 @@ function simplify(pts,tolM){
 function pinIcon(tipo){return L.divIcon({className:"",iconSize:[22,22],iconAnchor:[11,11],
  html:`<div class="pin">${ICON[tipo]||ICON.punto}</div>`})}
 
+const SEMA={libre:["Libre","#3DDC84","#1F7A47"],reservado:["Reservado","#F2C230","#8A6A00"],ocupado:["Ocupado","#F0533E","#B4432C"],cerrado:["Cerrado","#9aa6a0","#5B6863"]};
+function semaforo(t,c=current){
+ if(t.abierto===false)return{k:"cerrado",sub:"Sin acceso"};
+ const g=(c.reservas||[]).filter(r=>r.fecha===isoDay(0)&&r.estado==="confirmada"&&r.sector===t.nombre&&!r.salida);
+ const dentro=g.filter(r=>r.llegada),vienen=g.filter(r=>!r.llegada),n=a=>a.reduce((s,r)=>s+(+r.pescadores||0),0);
+ if(dentro.length)return{k:"ocupado",sub:`${n(dentro)} pescando ahora${vienen.length?" · "+n(vienen)+" más llega"+(n(vienen)>1?"n":""):""}`};
+ if(vienen.length)return{k:"reservado",sub:`${n(vienen)} llega${n(vienen)>1?"n":""} hoy${vienen[0].hora?" a las "+vienen[0].hora:""}`};
+ return{k:"libre",sub:"Sin reservas hoy"};
+}
 function render(fit){
  layer.clearLayers();
  if(!current)return;
@@ -337,10 +361,15 @@ function render(fit){
   bounds.push(...k.coords);
  });
  c.tramos.forEach(t=>{
-  const open=t.abierto!==false;
-  const pl=L.polyline(t.coords,{color:open?COLORS.tramo:"#9aa6a0",weight:sel===t?7:4.5,opacity:.95,lineCap:"round",dashArray:open?null:"6 7"}).addTo(layer);
+  const open=t.abierto!==false,sm=readOnly?{k:open?"libre":"cerrado"}:semaforo(t);
+  L.polyline(t.coords,{color:"#10170f",weight:sel===t?10:7.5,opacity:.55,interactive:false,lineCap:"round"}).addTo(layer);
+  const pl=L.polyline(t.coords,{color:readOnly&&open?COLORS.tramo:SEMA[sm.k][1],weight:sel===t?7:4.5,opacity:1,lineCap:"round",dashArray:open?null:"6 7"}).addTo(layer);
   L.polyline(t.coords,{opacity:0,weight:18}).addTo(layer).on("click",e=>{if(mode)return;L.DomEvent.stop(e);readOnly?showInfo(t.nombre,t.nota,"Sector · "+fmtKm(lengthKm(t.coords))+(t.cupo?" · cupo "+t.cupo+" pescadores":"")+(open?" · abierto":" · cerrado")):sectorDetail(t)});
-  pl.bindTooltip(esc(t.nombre)+(open?"":" · cerrado"),{permanent:capas.nombres,direction:"center",className:"lab lab-sec"});
+  const num=c.tramos.indexOf(t)+1,ink=sm.k==="ocupado"||sm.k==="cerrado"?"#fff":"#17201C";
+  [t.coords[0],t.coords[t.coords.length-1]].forEach(p=>L.circleMarker(p,{radius:4,color:"#10170f",weight:2,fillColor:"#fff",fillOpacity:1,interactive:false}).addTo(layer));
+  const mk=t.coords[Math.floor(t.coords.length*.55)];
+  L.marker(mk,{icon:L.divIcon({className:"",iconSize:[0,0],html:`<div class="sgrp"><div class="snum" style="background:${readOnly&&open?COLORS.tramo:SEMA[sm.k][1]};color:${readOnly?"#17201C":ink}">${num}</div>${capas.nombres?`<span class="sname">${esc(t.nombre)}</span>`:""}</div>`}),zIndexOffset:800}).addTo(layer).on("click",e=>{if(mode)return;L.DomEvent.stop(e);readOnly?showInfo(t.nombre,t.nota,"Sector "+num):sectorDetail(t)});
+  pl.bindTooltip(num+" · "+esc(t.nombre)+(readOnly?(open?"":" · cerrado"):" · "+SEMA[sm.k][0].toLowerCase()),{sticky:true,className:"lab"});
   pl.on("click",e=>{if(mode)return;L.DomEvent.stop(e);readOnly?showInfo(t.nombre,t.nota,"Sector · "+fmtKm(lengthKm(t.coords))+(t.cupo?" · cupo "+t.cupo+" pescadores":"")+(open?" · abierto":" · cerrado")):sectorDetail(t)});
   bounds.push(...t.coords);
  });
@@ -380,7 +409,7 @@ function setTop(html){$top.innerHTML=html}
 function setBottom(html){$bottom.innerHTML=html}
 
 function screenHome(){
- closeSide();current=null;mode=null;draft=[];render();draftLayer.clearLayers();$wx.classList.add("hidden");backTo=screenHome;
+ closeSide();document.getElementById("legend").classList.add("hidden");current=null;mode=null;draft=[];render();draftLayer.clearLayers();$wx.classList.add("hidden");backTo=screenHome;
  history.replaceState(null,"",location.pathname);
  setTop(`<div class="brand">${LOGO}ANGLER<span>MAP</span></div><div style="flex:1"></div><button class="round" id="cap" title="Capas">${ICON.capas}</button><button class="round" id="loc" title="Mi ubicación">${ICON.locate}</button>`);
  document.getElementById("cap").onclick=screenCapas;document.getElementById("loc").onclick=locate;
@@ -478,8 +507,9 @@ function sectorDetail(t,fly){
  const [park,pd]=nearest(mid,c.accesos.filter(a=>a.tipo==="estacionamiento"),a=>[a.lat,a.lng]);
  const [road]=park?nearest([park.lat,park.lng],c.caminos||[],k=>k.coords.reduce((b,p)=>map.distance([park.lat,park.lng],p)<map.distance([park.lat,park.lng],b)?p:b)):[null];
  const rs=road?ROAD_STATES[road.estado]||ROAD_STATES.bueno:null;
- side(`<h2>${esc(t.nombre)}</h2>
-  <span class="st ${open?"ok":"no"}">${open?"Abierto":"Cerrado"}</span><span class="st inf">${fmtKm(lengthKm(t.coords))} de río</span>${t.tarifa?`<span class="st inf">${clp(t.tarifa)} por pescador</span>`:""}
+ const sm=semaforo(t);
+ side(`<h2><span class="num" style="display:inline-grid;width:30px;height:30px;margin-right:8px;vertical-align:3px;background:${SEMA[sm.k][1]};color:${sm.k==="ocupado"||sm.k==="cerrado"?"#fff":"#17201C"}">${c.tramos.indexOf(t)+1}</span>${esc(t.nombre)}</h2>
+  <span class="st" style="background:${SEMA[sm.k][1]};color:${sm.k==="reservado"||sm.k==="libre"?"#17201C":"#fff"}">${SEMA[sm.k][0]} · ${esc(sm.sub)}</span><span class="st inf">${fmtKm(lengthKm(t.coords))} de río</span>${t.tarifa?`<span class="st inf">${clp(t.tarifa)} por pescador</span>`:""}
   <div class="sec" style="margin-top:6px">Hoy</div>
   ${open?`<div class="kv"><span>Cupos ocupados</span><b>${u} de ${cu}</b></div>`:""}
   ${gente.length?gente.map(r=>`<div class="who"><div class="av ${r.llegada?"":"wait"}">${r.pescadores>1?r.pescadores:initials(r.quien)}</div><div class="tx"><b>${esc(r.quien)}</b><small>${r.salida?"Salió "+r.salida:r.llegada?"En el sector desde las "+r.llegada:"Llega hoy"+(r.hora?" a las "+r.hora:"")}</small></div></div>`).join(""):`<p style="margin:8px 0 0">${open?"Nadie reservado hoy.":"Sector cerrado."}</p>`}
@@ -517,6 +547,7 @@ function clp(n){return"$"+Math.round(n).toLocaleString("es-CL")}
 function initials(q){return String(q||"?").replace(/\(.*\)/,"").trim().split(/\s+/).slice(0,2).map(w=>w[0]).join("").toUpperCase()}
 function goTab(t){if(!wide())closeSide();({hoy:screenHoy,res:screenReservas,mapa:screenEditor,campo:screenCampoTab})[t||tabNow]()}
 function topCampo(){
+ const lg=document.getElementById("legend");lg.innerHTML=Object.values(SEMA).map(([l,col])=>`<span><i style="background:${col}"></i>${l}</span>`).join("");lg.classList.remove("hidden");
  setTop(`<button class="round" id="sbt" title="Mostrar u ocultar panel">${ICON.panel}</button><button class="round" id="bk" title="Volver">${ICON.back}</button><div class="title">${esc(current.nombre)}${current.ejemplo?'<span class="demo">Ejemplo</span>':""}</div><button class="round" id="cap" title="Capas">${ICON.capas}</button><button class="round" id="loc" title="Mi ubicación">${ICON.locate}</button>`);
  document.getElementById("bk").onclick=()=>{closeSide();screenHome()};document.getElementById("sbt").onclick=()=>{document.body.classList.toggle("sbc");relayout()};document.getElementById("cap").onclick=screenCapas;document.getElementById("loc").onclick=locate;
  loadWeather();
@@ -549,10 +580,13 @@ function screenHoy(){
  const tar=r=>{const t=c.tramos.find(x=>x.nombre===r.sector);return t&&t.tarifa?+t.tarifa:0};
  const ingresos=temp.reduce((s,r)=>s+(+r.pescadores||0)*tar(r),0),dp=sum(temp);
  const cupoHoy=c.tramos.filter(t=>t.abierto!==false).reduce((s,t)=>s+(+t.cupo||0),0),usadosHoy=sum(conf);
- const sectores=c.tramos.map(t=>{const u=usados(hoy,t.nombre),cu=+t.cupo||0,cerr=t.abierto===false;
-  return `<button class="srow" data-go="${esc(t.nombre)}"><div class="tx"><b>${esc(t.nombre)}</b><small>${cerr?'<span class="closed">Cerrado</span>':`${u} de ${cu} hoy`}${t.tarifa?" · "+clp(t.tarifa)+" por pescador":""}</small></div>${cerr?"":`<div class="occ">${Array.from({length:cu},(_,k)=>`<i class="${k<u?"f":""}"></i>`).join("")}</div>`}</button>`}).join("");
+ const cnt={libre:0,reservado:0,ocupado:0,cerrado:0};c.tramos.forEach(t=>cnt[semaforo(t).k]++);
+ const semaBar=`<div class="sema">${Object.entries(SEMA).map(([k,[l,col]])=>`<div><i style="background:${col}"></i><b>${cnt[k]}</b><small>${l}${cnt[k]===1?"":"s"}</small></div>`).join("")}</div>`;
+ const sectores=c.tramos.map(t=>{const u=usados(hoy,t.nombre),cu=+t.cupo||0,cerr=t.abierto===false,sm=semaforo(t);
+  return `<button class="srow" data-go="${esc(t.nombre)}"><span class="num" style="background:${SEMA[sm.k][1]};color:${sm.k==="ocupado"||sm.k==="cerrado"?"#fff":"#17201C"}">${c.tramos.indexOf(t)+1}</span><div class="tx"><b>${esc(t.nombre)}</b><small><span style="color:${SEMA[sm.k][2]};font-weight:700">${SEMA[sm.k][0]}</span> · ${esc(sm.sub)}${cerr?"":` · ${u} de ${cu} cupos`}</small></div><span class="chev">›</span></button>`}).join("");
  dock("hoy",`<div class="date"><span>${fecha[0].toUpperCase()+fecha.slice(1)}</span><span class="w">${w}</span></div>
   <div class="big">${n?`${n} pescador${n>1?"es":""} en el campo`:"Nadie en el campo"}<small>${nv?`${nv} más llega${nv>1?"n":""} hoy`:"No hay más llegadas hoy"} · ${usadosHoy} de ${cupoHoy} cupos ocupados</small></div>
+  <div class="sec">Sectores ahora</div>${semaBar}${sectores}
   ${pend()?`<button class="alert" id="gp"><b>${pend()}</b><span>Solicitud${pend()>1?"es":""} por responder<small>Revisa cupo y aprueba en un toque</small></span>${ICON.back.replace("M15 5l-7 7 7 7","M9 5l7 7-7 7")}</button>`:""}
   ${dentro.length?`<div class="sec">En el campo ahora</div>${dentro.map(r=>who(r,idx(r),"in")).join("")}`:""}
   ${vienen.length?`<div class="sec">Llegan hoy</div>${vienen.map(r=>who(r,idx(r),"wait")).join("")}`:""}
@@ -560,7 +594,7 @@ function screenHoy(){
   <div class="sec">Temporada ${season()[2]}–${String(season()[2]+1).slice(2)}</div>
   <div class="stats"><div class="stat money"><b>${clp(ingresos)}</b><small>ingresos confirmados</small></div><div class="stat"><b>${dp}</b><small>días de pesca</small></div><div class="stat"><b>${temp.length}</b><small>reservas</small></div></div>
   ${c.ejemplo?'<div class="src">Tarifas, reservas y personas son de ejemplo.</div>':""}
-  <div class="sec">Sectores hoy</div>${sectores}`,`${n?n+" pescador"+(n>1?"es":"")+" en el campo":"Nadie en el campo"}${pend()?" · "+pend()+" por responder":""}`);
+  `,`${n?n+" pescador"+(n>1?"es":"")+" en el campo":"Nadie en el campo"}${pend()?" · "+pend()+" por responder":""}`);
  const gp=document.getElementById("gp");if(gp)gp.onclick=screenReservas;
  $bottom.querySelectorAll("[data-out]").forEach(b=>b.onclick=e=>{e.stopPropagation();R[+b.dataset.out].salida=hhmm();touch();toast("Salida registrada");screenHoy()});
  $bottom.querySelectorAll("[data-in]").forEach(b=>b.onclick=e=>{e.stopPropagation();R[+b.dataset.in].llegada=hhmm();touch();toast("Llegada registrada");screenHoy()});
@@ -1082,6 +1116,10 @@ function locate(){
   map.setView(ll,Math.max(map.getZoom(),15));
  },()=>toast("No pudimos obtener tu ubicación"),{enableHighAccuracy:true,timeout:10000});
 }
+
+/* Tiempo real: refresca el mapa cada minuto y cuando otra pestaña cambia los datos */
+setInterval(()=>{if(current&&!readOnly&&!mode)render()},60000);
+addEventListener("storage",e=>{if(e.key===STORE&&current&&!readOnly&&!mode){const id=current.id;db=load();current=db.campos.find(c=>c.id===id);if(current){render();if(tabNow==="hoy")screenHoy()}}});
 
 /* Inicio */
 const m=location.hash.match(/^#ver=(.+)$/);
