@@ -99,6 +99,12 @@ label.lbl{display:block;color:var(--muted);font-size:12px;margin:0 0 6px}
 .hour b{display:block;font-size:15px}
 .dga-dot{width:14px;height:14px;border-radius:3px;transform:rotate(45deg);border:2px solid #062030;box-shadow:0 1px 4px #0009}
 .src{color:var(--muted);font-size:11px;margin-top:8px}
+.lbl{pointer-events:none}.lbl span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-weight:700;font-size:11px;text-shadow:0 0 3px #000,0 0 3px #000,0 0 6px #000}
+.lbl-agua span{color:#9fe0ff;font-style:italic}
+.lbl-ruta span{color:#062030;background:#e8bd70;border-radius:4px;padding:1px 5px;text-shadow:none;font-size:10px}
+.lbl-est span{color:#fff;font-size:12px;letter-spacing:.2px}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.kv span{color:var(--muted);flex-shrink:0}.kv b{text-align:right}
 
 .pin{width:28px;height:28px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2px solid #062030;display:grid;place-items:center;box-shadow:0 2px 6px #0009}
 .pin span{transform:rotate(45deg);font-weight:800;font-size:12px;color:#062030}
@@ -143,7 +149,7 @@ const ICON={
 const LOGO='<svg viewBox="0 0 64 64" fill="none"><path d="M5 52 27 10l12 21 8-13 12 34H5Z" stroke="#55d9e8" stroke-width="3" stroke-linejoin="round"/><path d="M14 48c9-3 12-13 20-13 6 0 9 7 17 5" stroke="#e8bd70" stroke-width="3" stroke-linecap="round"/></svg>';
 
 /* ---------- Mapa ---------- */
-const map=L.map("map",{zoomControl:false,attributionControl:true}).setView([-52.6,-71.2],7);
+const map=L.map("map",{zoomControl:false,attributionControl:true}).setView([-52.75,-71.1],8);
 L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,attribution:"Imagen © Esri"}).addTo(map);
 L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,opacity:.8}).addTo(map);
 const layer=L.layerGroup().addTo(map);
@@ -239,7 +245,8 @@ function renderDraft(){
 }
 
 map.on("click",e=>{
- if(!mode||readOnly)return;
+ if(!mode){sectorSheet(e.latlng);return}
+ if(readOnly)return;
  const p=[r5(e.latlng.lat),r5(e.latlng.lng)];
  if(mode==="acceso"){mode=null;newAcceso(p);return}
  draft.push(p);renderDraft();drawBar();
@@ -252,22 +259,23 @@ function setBottom(html){$bottom.innerHTML=html}
 function screenHome(){
  current=null;mode=null;draft=[];render();draftLayer.clearLayers();$wx.classList.add("hidden");backTo=screenHome;
  history.replaceState(null,"",location.pathname);
- setTop(`<div class="brand">${LOGO}ANGLER<span>MAP</span></div>`);
+ setTop(`<div class="brand">${LOGO}ANGLER<span>MAP</span></div><div style="flex:1"></div><button class="round" id="cap" title="Capas">${ICON.capas}</button><button class="round" id="loc" title="Mi ubicación">${ICON.locate}</button>`);
+ document.getElementById("cap").onclick=screenCapas;document.getElementById("loc").onclick=locate;
+ setBottom(`<div class="hint">Toca el mapa para ver qué hay y el clima de ese sector</div><button class="pill" id="mc" style="height:48px;padding:0 22px">Mis campos${db.campos.length?" · "+db.campos.length:""}</button>`);
+ document.getElementById("mc").onclick=screenCampos;
+}
+function screenCampos(){
+ backTo=screenHome;
  const list=db.campos.slice().sort((a,b)=>b.editado-a.editado);
- if(!list.length){
-  setBottom(`<div class="card"><h2>Levanta tu primer campo</h2><p>Dibuja el límite, marca accesos y tramos, sube tus rutas de Wikiloc y comparte el mapa con el dueño.</p><button class="primary" id="new">Nuevo campo</button>
-  <button class="secondary" style="width:100%;margin-top:8px" id="rs">Recuperar respaldo</button></div>`);
-  document.getElementById("rs").onclick=()=>document.getElementById("backupIn").click();
- }else{
-  setBottom(`<div class="card"><h2>Mis campos</h2><div class="list">${list.map(c=>`<button class="item" data-id="${c.id}"><div><b>${esc(c.nombre)}</b><small>${summary(c)}</small></div><span class="chev">›</span></button>`).join("")}</div>
+ setBottom(`<div class="card"><h2>Mis campos</h2>${list.length?`<div class="list">${list.map(c=>`<button class="item" data-id="${c.id}"><div><b>${esc(c.nombre)}</b><small>${summary(c)}</small></div><span class="chev">›</span></button>`).join("")}</div>`:`<p>Arma la ficha de un campo: deslindes, accesos, tramos y reglas, para compartirla con el dueño.</p>`}
   <button class="primary" id="new">Nuevo campo</button>
-  <div class="row" style="margin-top:8px"><button class="secondary" id="bk">Guardar respaldo</button><button class="secondary" id="rs">Recuperar respaldo</button></div></div>`);
-  $bottom.querySelectorAll(".item").forEach(b=>b.onclick=()=>openCampo(b.dataset.id));
-  document.getElementById("bk").onclick=backup;
-  document.getElementById("rs").onclick=()=>document.getElementById("backupIn").click();
- }
+  <div class="row" style="margin-top:8px">${list.length?'<button class="secondary" id="bk">Guardar respaldo</button>':""}<button class="secondary" id="rs">Recuperar respaldo</button></div>
+  <button class="secondary" style="width:100%;margin-top:8px" id="cl">Volver al mapa</button></div>`);
+ $bottom.querySelectorAll(".item").forEach(b=>b.onclick=()=>openCampo(b.dataset.id));
+ const bk=document.getElementById("bk");if(bk)bk.onclick=backup;
+ document.getElementById("rs").onclick=()=>document.getElementById("backupIn").click();
  document.getElementById("new").onclick=screenNew;
- map.setView([-52.6,-71.2],7);
+ document.getElementById("cl").onclick=screenHome;
 }
 
 function campoHa(c){return(c.limite?areaHa(c.limite):0)+(c.predios||[]).reduce((s,p)=>s+(p.ha||areaHa(p.coords)),0)}
@@ -288,7 +296,7 @@ function screenNew(){
  nm.onkeydown=e=>{if(e.key==="Enter"&&nm.value.trim())ok.click()};
  ok.onclick=()=>{const c={id:uid(),nombre:nm.value.trim(),creado:Date.now(),editado:Date.now(),limite:null,accesos:[],tramos:[],rutas:[],predios:[],reglas:"",contacto:""};
   db.campos.push(c);save();openCampo(c.id)};
- document.getElementById("bk").onclick=screenHome;
+ document.getElementById("bk").onclick=screenCampos;
 }
 
 function openCampo(id){
@@ -543,7 +551,7 @@ function showInfo(title,nota,sub){
 
 /* ---------- Capas de información ---------- */
 const LAYERS_KEY="anglermap_tm_capas";
-let capas=(()=>{try{return Object.assign({sag:true,agua:true,dga:false,clima:true},JSON.parse(localStorage.getItem(LAYERS_KEY)))}catch(e){return{sag:true,agua:true,dga:false,clima:true}}})();
+let capas=(()=>{try{return Object.assign({sag:true,agua:true,caminos:true,estancias:true,dga:false,clima:true},JSON.parse(localStorage.getItem(LAYERS_KEY)))}catch(e){return{sag:true,agua:true,caminos:true,estancias:true,dga:false,clima:true}}})();
 function saveCapas(){try{localStorage.setItem(LAYERS_KEY,JSON.stringify(capas))}catch(e){}}
 let backTo=()=>screenEditor();
 
@@ -563,7 +571,7 @@ async function loadSAG(){
  sagLayer.clearLayers();
  sagFeatures.forEach(f=>{
   const lyr=L.geoJSON(f,{style:sagStyle}).addTo(sagLayer);
-  lyr.on("click",e=>{if(mode)return;L.DomEvent.stop(e);predioSheet(f)});
+  lyr.on("click",e=>{if(mode)return;L.DomEvent.stop(e);sectorSheet(e.latlng)});
   if(f.properties.rol)lyr.bindTooltip("Rol "+esc(f.properties.rol),{sticky:true,className:"lab"});
  });
  sagLayer.eachLayer(l=>l.bringToBack&&l.bringToBack());
@@ -586,37 +594,91 @@ function predioSheet(f){
  };
 }
 
-/* Hidrografía: ríos, esteros y lagos desde OpenStreetMap (solo con el mapa cerca) */
-const waterLayer=L.layerGroup();
-const OVERPASS=["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter"];
-let waterKey="",waterBusy=false;
-map.attributionControl.addAttribution('Hidrografía © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>');
+/* Capa base territorial: aguas DGA, caminos MOP, estaciones DGA y estancias (OSM) */
+const baseData={};
+async function getBase(name){if(!baseData[name]){baseData[name]=fetch("data/base/"+name+".geojson").then(r=>r.json()).catch(()=>({features:[]}))}return baseData[name]}
+const waterLayer=L.layerGroup(),minorLayer=L.layerGroup(),roadLayer=L.layerGroup(),estLayer=L.layerGroup(),labelLayer=L.layerGroup().addTo(map);
+let labelPts=[];
+map.attributionControl.addAttribution("Aguas y estaciones © DGA · Caminos © MOP Vialidad · Estancias © OpenStreetMap");
+const WSTYLE={color:"#7fd3ff",weight:2,opacity:.95,fillColor:"#2a9fd6",fillOpacity:.3};
+function featPoint(f){const g=f.geometry,c=g.type==="Point"?[g.coordinates]:g.type==="LineString"?g.coordinates:g.type==="MultiLineString"?g.coordinates.reduce((a,b)=>a.length>b.length?a:b):g.type==="Polygon"?g.coordinates[0]:g.coordinates[0][0];
+ if(g.type==="Polygon"||g.type==="MultiPolygon"){let la=0,lo=0;c.forEach(p=>{lo+=p[0];la+=p[1]});return[la/c.length,lo/c.length]}
+ const m=c[Math.floor(c.length/2)];return[m[1],m[0]]}
 async function loadWater(){
- if(!capas.agua){map.removeLayer(waterLayer);return}
+ if(!capas.agua){map.removeLayer(waterLayer);map.removeLayer(minorLayer);updateLabels();return}
  waterLayer.addTo(map);
- if(map.getZoom()<11){waterLayer.clearLayers();waterKey="";return}
- const b=map.getBounds().pad(.3),k=[b.getSouth(),b.getWest(),b.getNorth(),b.getEast()].map(v=>v.toFixed(2)).join(",");
- if(k===waterKey||waterBusy)return;
- waterBusy=true;
- const q=`[out:json][timeout:25];(way["waterway"~"^(river|stream|canal)$"](${k});way["natural"="water"](${k});relation["natural"="water"](${k}););out geom;`;
- try{
-  let data=null;
-  for(const ep of OVERPASS){try{const r=await fetch(ep,{method:"POST",body:"data="+encodeURIComponent(q),headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"}});if(r.ok){data=await r.json();break}}catch(e){}}
-  if(!data)throw new Error("sin respuesta");
-  waterLayer.clearLayers();waterKey=k;
-  data.elements.forEach(el=>{
-   const nm=el.tags&&el.tags.name;
-   if(el.type==="way"&&el.geometry){
-    const pts=el.geometry.map(g=>[g.lat,g.lon]);
-    if(el.tags.natural==="water")L.polygon(pts,{color:"#7fd3ff",weight:1,fillColor:"#2a9fd6",fillOpacity:.35,interactive:!!nm}).addTo(waterLayer).bindTooltip(nm||"",{sticky:true,className:"lab"});
-    else{const big=el.tags.waterway==="river";const ln=L.polyline(pts,{color:"#7fd3ff",weight:big?3:1.5,opacity:big?.95:.75,interactive:!!nm}).addTo(waterLayer);if(nm)ln.bindTooltip(nm,{sticky:true,className:"lab"})}
-   }else if(el.type==="relation"&&el.members){
-    el.members.filter(m=>m.role==="outer"&&m.geometry).forEach(m=>L.polygon(m.geometry.map(g=>[g.lat,g.lon]),{color:"#7fd3ff",weight:1,fillColor:"#2a9fd6",fillOpacity:.35,interactive:!!nm}).addTo(waterLayer).bindTooltip(nm||"",{sticky:true,className:"lab"}));
-   }
-  });
-  waterLayer.eachLayer(l=>l.bringToBack&&l.bringToBack());
- }catch(e){toast("No se pudo cargar ríos y lagos. Revisa tu conexión.")}
- finally{waterBusy=false}
+ if(!waterLayer.getLayers().length){
+  const d=await getBase("aguas_principales");
+  L.geoJSON(d,{style:f=>Object.assign({},WSTYLE,{weight:f.properties.w==="river"?2.4:1.5}),onEachFeature:(f,l)=>{l.on("click",e=>{if(mode)return;L.DomEvent.stop(e);sectorSheet(e.latlng,{agua:f.properties})})}}).addTo(waterLayer);
+  d.features.forEach(f=>{if(f.properties.n)labelPts.push({ll:featPoint(f),t:f.properties.n,k:"agua",z:f.properties.w==="lake"?9:10})});
+ }
+ if(map.getZoom()>=11){minorLayer.addTo(map);
+  if(!minorLayer.getLayers().length){const d=await getBase("aguas_menores");
+   L.geoJSON(d,{style:{color:"#7fd3ff",weight:1,opacity:.6},onEachFeature:(f,l)=>{l.on("click",e=>{if(mode)return;L.DomEvent.stop(e);sectorSheet(e.latlng,{agua:f.properties})})}}).addTo(minorLayer);
+   d.features.forEach(f=>{if(f.properties.n&&f.properties.n!=="Sin nombre")labelPts.push({ll:featPoint(f),t:f.properties.n,k:"agua",z:12})});}
+ }else map.removeLayer(minorLayer);
+ updateLabels();
+}
+async function loadRoads(){
+ if(!capas.caminos){map.removeLayer(roadLayer);updateLabels();return}
+ roadLayer.addTo(map);
+ if(!roadLayer.getLayers().length){
+  const d=await getBase("caminos");
+  L.geoJSON(d,{style:f=>({color:/pavimento|asfalto|hormig/i.test(f.properties.s)?"#ffffff":"#e8bd70",weight:/Nacional/i.test(f.properties.t)?3:2,opacity:.9}),
+   onEachFeature:(f,l)=>{l.on("click",e=>{if(mode)return;L.DomEvent.stop(e);sectorSheet(e.latlng,{camino:f.properties})})}}).addTo(roadLayer);
+  d.features.forEach(f=>{if(f.properties.c)labelPts.push({ll:featPoint(f),t:f.properties.c,k:"ruta",z:8})});
+ }
+ updateLabels();
+}
+let estKey="";
+async function loadEstancias(){
+ if(!capas.estancias||map.getZoom()<9){map.removeLayer(estLayer);labelPts=labelPts.filter(x=>x.k!=="est");updateLabels();return}
+ estLayer.addTo(map);
+ const b=map.getBounds().pad(.5),k=[b.getSouth(),b.getWest(),b.getNorth(),b.getEast()].map(v=>v.toFixed(1)).join(",");
+ if(k===estKey)return;estKey=k;
+ const q=`[out:json][timeout:20];(node["place"~"^(farm|isolated_dwelling|hamlet)$"]["name"](${k});node["name"~"^Estancia",i](${k});way["landuse"="farmyard"]["name"](${k}););out center 400;`;
+ for(const ep of ["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter"]){
+  try{const r=await fetch(ep,{method:"POST",body:"data="+encodeURIComponent(q),headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"}});if(!r.ok)continue;const d=await r.json();
+   labelPts=labelPts.filter(x=>x.k!=="est");const seen=new Set();
+   d.elements.forEach(el=>{const n=el.tags&&el.tags.name,la=el.lat??el.center?.lat,lo=el.lon??el.center?.lon;if(!n||la==null||seen.has(n))return;seen.add(n);labelPts.push({ll:[la,lo],t:n,k:"est",z:9})});
+   updateLabels();return}catch(e){}
+ }
+}
+/* Etiquetas visibles en pantalla (limitadas para no saturar) */
+function updateLabels(){
+ labelLayer.clearLayers();
+ const b=map.getBounds(),z=map.getZoom(),on={agua:capas.agua,ruta:capas.caminos,est:capas.estancias};
+ const vis=labelPts.filter(p=>on[p.k]&&z>=p.z&&b.contains(p.ll));
+ const cap={est:40,ruta:30,agua:45},cnt={est:0,ruta:0,agua:0},used=[];
+ vis.forEach(p=>{if(cnt[p.k]>=cap[p.k])return;const px=map.latLngToContainerPoint(p.ll);if(used.some(u=>Math.abs(u.x-px.x)<70&&Math.abs(u.y-px.y)<18))return;used.push(px);cnt[p.k]++;
+  L.marker(p.ll,{interactive:false,icon:L.divIcon({className:"lbl lbl-"+p.k,html:"<span>"+esc(p.t)+"</span>",iconSize:[0,0]})}).addTo(labelLayer)});
+}
+map.on("zoomend moveend",()=>{clearTimeout(window._lt);window._lt=setTimeout(updateLabels,150)});
+
+/* Ficha del sector: lo que hay en el punto tocado + clima de ese punto */
+function inRing(pt,ring){let x=pt[1],y=pt[0],ins=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const xi=ring[i][0],yi=ring[i][1],xj=ring[j][0],yj=ring[j][1];if(((yi>y)!=(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))ins=!ins}return ins}
+function predioAt(ll){return sagFeatures.find(f=>{const g=f.geometry,rs=g.type==="Polygon"?[g.coordinates[0]]:g.coordinates.map(p=>p[0]);return rs.some(r=>inRing([ll.lat,ll.lng],r))})}
+async function sectorSheet(ll,ctx={}){
+ const pr=capas.sag?predioAt(ll):null;
+ const lines=[];
+ if(ctx.agua)lines.push(`<div class="kv"><span>${esc(ctx.agua.k||"Agua")}</span><b>${esc(ctx.agua.n||"Sin nombre")}</b></div>`);
+ if(ctx.camino)lines.push(`<div class="kv"><span>Camino ${esc(ctx.camino.c)}</span><b>${esc(ctx.camino.n||"")}</b></div><div class="kv"><span>Carpeta</span><b>${esc(ctx.camino.s||"Sin dato")} · ${esc(ctx.camino.t||"")}</b></div>`);
+ if(pr)lines.push(`<div class="kv"><span>Predio SAG</span><b>Rol ${esc(pr.properties.rol||"s/i")}${pr.properties.ha_sag?" · "+fmtHa(pr.properties.ha_sag):""}</b></div>`);
+ setBottom(`<div class="card"><h2>${ctx.agua?esc(ctx.agua.n||"Curso de agua"):ctx.camino?"Ruta "+esc(ctx.camino.c):"Este sector"}</h2>${lines.join("")}
+  <div id="wxs" class="src" style="margin-top:12px">Cargando clima del sector…</div>
+  ${pr&&current&&!readOnly?`<button class="primary" style="margin-top:12px" id="addp">Agregar predio a ${esc(current.nombre)}</button>`:""}
+  ${pr?`<div class="src">Predios: ${esc(SAG_CREDIT)}</div>`:""}
+  <button class="secondary" style="width:100%;margin-top:10px" id="cl">Volver</button></div>`);
+ document.getElementById("cl").onclick=()=>backTo();
+ const ap=document.getElementById("addp");if(ap)ap.onclick=()=>predioSheet(pr);
+ const q=new URLSearchParams({latitude:ll.lat.toFixed(3),longitude:ll.lng.toFixed(3),current:"temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m",
+  daily:"weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_gusts_10m_max",forecast_days:"3",timezone:"America/Punta_Arenas",wind_speed_unit:"kmh"});
+ try{const d=await(await fetch("https://api.open-meteo.com/v1/forecast?"+q)).json(),w=d.current,dd=d.daily,dn=["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"];
+  const el=document.getElementById("wxs");if(!el)return;el.className="";
+  el.innerHTML=`<div class="kv"><span>Ahora</span><b>${Math.round(w.temperature_2m)}° · ${wxText(w.weather_code)} · viento ${Math.round(w.wind_speed_10m)} km/h ${wxDir(w.wind_direction_10m)}, ráfagas ${Math.round(w.wind_gusts_10m)}</b></div>
+  <div class="days">${dd.time.map((t,i)=>`<div class="day"><small>${i?dn[new Date(t+"T12:00").getDay()]:"Hoy"}</small><b>${Math.round(dd.temperature_2m_max[i])}° / ${Math.round(dd.temperature_2m_min[i])}°</b><small>${wxText(dd.weather_code[i])}</small><small>Ráfagas ${Math.round(dd.wind_gusts_10m_max[i])} km/h</small><small>${dd.precipitation_sum[i]} mm</small></div>`).join("")}</div>
+  <div class="src">Pronóstico Open-Meteo para este punto.</div>`;
+ }catch(e){const el=document.getElementById("wxs");if(el)el.textContent="Clima sin conexión."}
 }
 
 /* Estaciones fluviométricas DGA en línea (Magallanes) */
@@ -681,15 +743,15 @@ $wx.onclick=()=>{
 
 /* Hoja de capas */
 function screenCapas(){
- const items=[["sag","Predios SAG","Referenciales · hoy solo Laguna Blanca"],["agua","Ríos, esteros y lagos","OpenStreetMap · se ven al acercar el mapa"],["dga","Estaciones DGA","Caudal y nivel en línea"],["clima","Clima","Pronóstico de 3 días"]];
+ const items=[["caminos","Caminos públicos","MOP Vialidad · rol y nombre"],["agua","Ríos, esteros y lagos","DGA · nombres oficiales"],["sag","Predios SAG","Deslindes referenciales · hoy solo Laguna Blanca"],["estancias","Nombres de estancias","OpenStreetMap · incompleto"],["dga","Caudal en línea","Estaciones DGA activas"],["clima","Clima del campo","Arriba a la izquierda, al abrir un campo"]];
  setBottom(`<div class="card"><h2>Capas</h2>${items.map(([k,t,s])=>`<button class="tog ${capas[k]?"on":""}" data-k="${k}"><div><b>${t}</b><small>${s}</small></div><span class="sw"></span></button>`).join("")}
-  <div class="src">Toca un predio en el mapa para agregarlo a tu campo. Por ahora la capa trae los 80 predios de Laguna Blanca; el resto de Magallanes se suma con el archivo completo del SAG. Si el dueño tiene su plano en Google Earth (KML o KMZ), súbelo con el botón Subir.</div>
+  <div class="src">Toca cualquier punto del mapa para ver el clima de ese sector. Toca un predio para agregarlo a tu campo. Por ahora la capa trae los 80 predios de Laguna Blanca; el resto de Magallanes se suma con el archivo completo del SAG. Si el dueño tiene su plano en Google Earth (KML o KMZ), súbelo con el botón Subir.</div>
   <button class="primary" style="margin-top:12px" id="cl">Listo</button></div>`);
  $bottom.querySelectorAll(".tog").forEach(b=>b.onclick=()=>{const k=b.dataset.k;capas[k]=!capas[k];b.classList.toggle("on",capas[k]);saveCapas();refreshLayers()});
  document.getElementById("cl").onclick=()=>backTo();
 }
-function refreshLayers(){loadSAG();loadWater();loadDGA();loadWeather()}
-let mvT=null;map.on("moveend",()=>{clearTimeout(mvT);mvT=setTimeout(()=>{loadWater();if(!current||!current.limite){clearTimeout(wxT);wxT=setTimeout(loadWeather,600)}},500)});
+function refreshLayers(){loadSAG();loadWater();loadRoads();loadEstancias();loadDGA();loadWeather()}
+let mvT=null;map.on("moveend",()=>{clearTimeout(mvT);mvT=setTimeout(()=>{loadWater();loadEstancias();if(!current||!current.limite){clearTimeout(wxT);wxT=setTimeout(loadWeather,600)}},500)});
 
 /* Ubicación */
 let meMarker=null;
@@ -705,7 +767,7 @@ function locate(){
 /* Inicio */
 const m=location.hash.match(/^#ver=(.+)$/);
 if(m)screenView(m[1]);else screenHome();
-loadSAG();loadWater();loadDGA();
+loadSAG();loadWater();loadRoads();loadEstancias();loadDGA();
 </script>
 </body>
 </html>
