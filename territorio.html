@@ -276,17 +276,27 @@ function screenHome(){
  setBottom(`<div class="hint">Toca el mapa para ver qué hay y el clima de ese sector</div><button class="pill" id="mc" style="height:48px;padding:0 22px">Mis campos${db.campos.length?" · "+db.campos.length:""}</button>`);
  document.getElementById("mc").onclick=screenCampos;
 }
+const PILOT={nombre:"Osiana",id:"ID_05813",rol:"5111-015"};
+async function seedPilot(){
+ if(!sagLoaded){try{const d=await(await fetch("data/sag/laguna_blanca_reference.geojson")).json();sagFeatures=d.features||[];sagLoaded=true}catch(e){}}
+ const f=sagFeatures.find(x=>x.properties.angler_id===PILOT.id);
+ const c={id:uid(),nombre:PILOT.nombre,creado:Date.now(),editado:Date.now(),limite:null,accesos:[],tramos:[],caminos:[],rutas:[],predios:[],reglas:"",contacto:""};
+ if(f)c.predios.push({id:PILOT.id,rol:PILOT.rol,ha:f.properties.ha_sag||0,coords:predioCoords(f)});
+ db.campos.push(c);save();openCampo(c.id);
+}
 function screenCampos(){
  backTo=screenHome;
  const list=db.campos.slice().sort((a,b)=>b.editado-a.editado);
  setBottom(`<div class="card"><h2>Mis campos</h2>${list.length?`<div class="list">${list.map(c=>`<button class="item" data-id="${c.id}"><div><b>${esc(c.nombre)}</b><small>${summary(c)}</small></div><span class="chev">›</span></button>`).join("")}</div>`:`<p>Arma la ficha de un campo: deslindes, accesos, tramos y reglas, para compartirla con el dueño.</p>`}
-  <button class="primary" id="new">Nuevo campo</button>
+  ${list.some(c=>(c.predios||[]).some(p=>p.id===PILOT.id))?"":`<button class="primary" id="pil" style="margin-bottom:8px">Abrir ficha de Osiana · Rol ${PILOT.rol}</button>`}
+  <button class="${list.length?"primary":"secondary"}" style="width:100%" id="new">Nuevo campo</button>
   <div class="row" style="margin-top:8px">${list.length?'<button class="secondary" id="bk">Guardar respaldo</button>':""}<button class="secondary" id="rs">Recuperar respaldo</button></div>
   <button class="secondary" style="width:100%;margin-top:8px" id="cl">Volver al mapa</button></div>`);
  $bottom.querySelectorAll(".item").forEach(b=>b.onclick=()=>openCampo(b.dataset.id));
  const bk=document.getElementById("bk");if(bk)bk.onclick=backup;
  document.getElementById("rs").onclick=()=>document.getElementById("backupIn").click();
  document.getElementById("new").onclick=screenNew;
+ const pil=document.getElementById("pil");if(pil)pil.onclick=seedPilot;
  document.getElementById("cl").onclick=screenHome;
 }
 
@@ -314,7 +324,7 @@ function screenNew(){
 
 function openCampo(id){
  current=db.campos.find(c=>c.id===id);if(!current)return screenHome();
- mode=null;draft=[];render(true);screenEditor();
+ mode=null;draft=[];render(true);screenEditor();if(capas.sag)loadSAG();
 }
 function touch(){current.editado=Date.now();save();render()}
 
