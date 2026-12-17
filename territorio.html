@@ -158,14 +158,51 @@ label.lbl{display:block;color:var(--muted);font-size:13px;font-weight:600;margin
 .kv{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
 .kv span{color:var(--muted);flex-shrink:0}.kv b{text-align:right}
 
-.pin{width:26px;height:26px;border-radius:50%;background:var(--paper);border:2px solid var(--ink);display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.5)}
-.pin svg{width:15px;height:15px}
-.ppl{display:flex;align-items:center;gap:5px;height:30px;padding:0 10px 0 4px;border-radius:15px;background:var(--calafate);color:#fff;font-weight:800;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.5);border:2px solid #fff;white-space:nowrap;width:max-content;transform:translate(-50%,-50%)}
-.ppl svg{width:18px;height:18px}
+.pin{width:22px;height:22px;border-radius:50%;background:var(--paper);border:2px solid var(--ink);display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.pin svg{width:13px;height:13px}
+.ppl{display:flex;align-items:center;gap:3px;height:24px;padding:0 8px 0 3px;border-radius:12px;font-size:12px!important;background:var(--calafate);color:#fff;font-weight:800;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.5);border:2px solid #fff;white-space:nowrap;width:max-content;transform:translate(-50%,-50%)}
+.ppl svg{width:15px;height:15px}
 .vtx{width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid var(--limite)}
 .leaflet-tooltip.lab{background:rgba(23,32,28,.88);color:#fff;border:0;box-shadow:none;font-weight:600;font-size:11px;padding:3px 7px;border-radius:6px}
 .leaflet-tooltip.lab:before{display:none}
 .zlo .lab-sec{display:none}
+
+/* Panel lateral de detalle y barra lateral */
+#side{position:fixed;z-index:1100;left:0;right:0;bottom:0;max-height:62dvh;overflow:auto;background:var(--paper);border-radius:20px 20px 0 0;box-shadow:var(--sheet);padding:16px 18px calc(18px + env(safe-area-inset-bottom))}
+#side h2{margin:0 44px 4px 0;font-size:21px;font-weight:800;font-variation-settings:var(--wide);letter-spacing:-.2px}
+#side p{margin:0 0 12px;color:var(--muted)}
+.sx{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:0;background:var(--paper2);display:grid;place-items:center}
+.sx svg{width:18px;height:18px}
+.st{display:inline-block;font-size:12px;font-weight:700;border-radius:20px;padding:3px 10px;margin:0 6px 10px 0}
+.st.ok{background:#D6E8DD;color:var(--lenga)}.st.no{background:#F2D9D3;color:var(--alerta)}.st.inf{background:var(--paper2);color:var(--ink)}
+body.detail .bottom{display:none}
+.dock .peek{display:none;width:100%;border:0;background:none;text-align:left;padding:8px 18px 6px;font-weight:700;font-size:15px}
+.dock .peek small{display:block;color:var(--muted);font-weight:500;font-size:13px}
+.dock.min .body{display:none}.dock.min .peek{display:block}
+.dock .grab{border:0;padding:0;cursor:pointer}
+#sbt{display:none}
+@media(min-width:760px){
+ :root{--sbw:380px;--dw:0px}
+ body.sbc{--sbw:0px}
+ body.detail{--dw:380px}
+ #map{left:var(--sbw);right:var(--dw)}
+ .top{left:var(--sbw);right:var(--dw)}
+ .wx{left:calc(var(--sbw) + 12px)}
+ .toast{left:calc(var(--sbw) + (100vw - var(--sbw) - var(--dw)) / 2)}
+ .bottom{top:0;bottom:0;right:auto;width:380px;padding:0;align-items:stretch;justify-content:flex-start;gap:12px;background:var(--paper);box-shadow:2px 0 18px rgba(0,0,0,.22);overflow:auto}
+ body.sbc .bottom,body.sbc.detail .bottom{display:none}
+ body.detail .bottom{display:flex}
+ .bottom .dock{max-height:none;height:100%;border-radius:0;box-shadow:none;max-width:none;margin:0}
+ .dock .grab,.dock .peek{display:none!important}.dock.min .body{display:block}
+ .tabs{order:-1;border-top:0;border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top)) 8px 8px}
+ .tab.on:before{top:auto;bottom:-8px;border-radius:3px 3px 0 0}
+ .badge{top:2px}
+ .bottom .card,.bottom .hint{width:auto;max-width:none;margin:0;border-radius:0;box-shadow:none}
+ .bottom .card{padding:22px}
+ .bottom>.row{width:auto!important;margin:0!important;padding:0 22px}
+ #side{left:auto;top:0;width:380px;max-height:none;border-radius:0;box-shadow:-2px 0 18px rgba(0,0,0,.22);padding:22px}
+ #sbt{display:grid}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -173,6 +210,7 @@ label.lbl{display:block;color:var(--muted);font-size:13px;font-weight:600;margin
 <div id="map"></div>
 <header class="top" id="top"></header>
 <section class="bottom" id="bottom"></section>
+<aside id="side" class="hidden"></aside>
 <div class="toast" id="toast"></div>
 <input type="file" id="fileIn" accept=".gpx,.kml,.kmz,application/gpx+xml,application/vnd.google-earth.kml+xml" class="hidden">
 <input type="file" id="backupIn" accept=".json,application/json" class="hidden">
@@ -212,6 +250,8 @@ const ICON={
  estacionamiento:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20V4h5a4 4 0 010 8H8"/></svg>',
  casa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M4 20V10l8-6 8 6v10z"/></svg>',
  punto:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="5"/></svg>',
+ panel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>',
+ close:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
  more:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>'
 };
 const LOGO='<svg viewBox="0 0 64 64" fill="none"><path d="M5 52 27 10l12 21 8-13 12 34H5Z" stroke="#F4F6F3" stroke-width="3" stroke-linejoin="round"/><path d="M14 48c9-3 12-13 20-13 6 0 9 7 17 5" stroke="#e8bd70" stroke-width="3" stroke-linecap="round"/></svg>';
@@ -264,7 +304,7 @@ function simplify(pts,tolM){
 }
 
 /* ---------- Dibujo en el mapa ---------- */
-function pinIcon(tipo){return L.divIcon({className:"",iconSize:[26,26],iconAnchor:[13,13],
+function pinIcon(tipo){return L.divIcon({className:"",iconSize:[22,22],iconAnchor:[11,11],
  html:`<div class="pin">${ICON[tipo]||ICON.punto}</div>`})}
 
 function render(fit){
@@ -272,13 +312,13 @@ function render(fit){
  if(!current)return;
  const c=current,bounds=[];
  if(c.limite&&c.limite.length>2){
-  const pg=L.polygon(c.limite,{color:COLORS.limite,weight:3,fillOpacity:.08,dashArray:"8 6"}).addTo(layer);
+  const pg=L.polygon(c.limite,{color:COLORS.limite,weight:2,fillOpacity:.06,dashArray:"8 6"}).addTo(layer);
   if(!readOnly)pg.on("click",e=>{if(!mode){L.DomEvent.stop(e);openLimite()}});
   bounds.push(...c.limite);
  }
  (c.predios||[]).forEach(pr=>{
   if(!readOnly&&capas.sag&&sagLoaded){bounds.push(...pr.coords);return}
-  L.polygon(pr.coords,{color:COLORS.limite,weight:2.5,fillOpacity:.1}).addTo(layer).bindTooltip(pr.rol?"Rol "+esc(pr.rol):"Predio",{sticky:true,className:"lab"});
+  L.polygon(pr.coords,{color:COLORS.limite,weight:1.8,fillOpacity:.06}).addTo(layer).bindTooltip(pr.rol?"Rol "+esc(pr.rol):"Predio",{sticky:true,className:"lab"});
   bounds.push(...pr.coords);
  });
  c.rutas.forEach(r=>{
@@ -289,31 +329,33 @@ function render(fit){
  });
  (c.caminos||[]).forEach(k=>{
   const st=ROAD_STATES[k.estado]||ROAD_STATES.bueno;
-  L.polyline(k.coords,{color:"#081521",weight:7,opacity:.6,interactive:false}).addTo(layer);
-  const pl=L.polyline(k.coords,{color:st[1],weight:4,opacity:1,dashArray:k.estado==="cerrado"?"6 6":null}).addTo(layer);
+  L.polyline(k.coords,{color:"#10170f",weight:4,opacity:.45,interactive:false}).addTo(layer);
+  const pl=L.polyline(k.coords,{color:st[1],weight:2.2,opacity:1,dashArray:k.estado==="cerrado"?"5 5":null}).addTo(layer);
+  L.polyline(k.coords,{opacity:0,weight:14}).addTo(layer).on("click",e=>{if(mode)return;L.DomEvent.stop(e);readOnly?showInfo(k.nombre,k.nota,"Camino interior · "+st[0]+(k.fecha?" · actualizado "+fdate(k.fecha):"")):caminoDetail(k)});
   pl.bindTooltip(esc(k.nombre)+" · "+st[0],{sticky:true,className:"lab"});
-  pl.on("click",e=>{if(mode)return;L.DomEvent.stop(e);readOnly?showInfo(k.nombre,k.nota,"Camino interior · "+st[0]+(k.fecha?" · actualizado "+fdate(k.fecha):"")):openCamino(k)});
+  pl.on("click",e=>{if(mode)return;L.DomEvent.stop(e);readOnly?showInfo(k.nombre,k.nota,"Camino interior · "+st[0]+(k.fecha?" · actualizado "+fdate(k.fecha):"")):caminoDetail(k)});
   bounds.push(...k.coords);
  });
  c.tramos.forEach(t=>{
   const open=t.abierto!==false;
-  const pl=L.polyline(t.coords,{color:open?COLORS.tramo:"#7d8b95",weight:7,opacity:.95,lineCap:"round",dashArray:open?null:"8 8"}).addTo(layer);
-  pl.bindTooltip(esc(t.nombre)+(t.cupo?" · "+t.cupo+" pesc.":"")+(open?"":" · cerrado"),{permanent:true,direction:"center",className:"lab lab-sec"});
-  pl.on("click",e=>{if(mode)return;L.DomEvent.stop(e);readOnly?showInfo(t.nombre,t.nota,"Sector · "+fmtKm(lengthKm(t.coords))+(t.cupo?" · cupo "+t.cupo+" pescadores":"")+(open?" · abierto":" · cerrado")):openTramo(t)});
+  const pl=L.polyline(t.coords,{color:open?COLORS.tramo:"#9aa6a0",weight:sel===t?7:4.5,opacity:.95,lineCap:"round",dashArray:open?null:"6 7"}).addTo(layer);
+  L.polyline(t.coords,{opacity:0,weight:18}).addTo(layer).on("click",e=>{if(mode)return;L.DomEvent.stop(e);readOnly?showInfo(t.nombre,t.nota,"Sector · "+fmtKm(lengthKm(t.coords))+(t.cupo?" · cupo "+t.cupo+" pescadores":"")+(open?" · abierto":" · cerrado")):sectorDetail(t)});
+  pl.bindTooltip(esc(t.nombre)+(open?"":" · cerrado"),{permanent:capas.nombres,direction:"center",className:"lab lab-sec"});
+  pl.on("click",e=>{if(mode)return;L.DomEvent.stop(e);readOnly?showInfo(t.nombre,t.nota,"Sector · "+fmtKm(lengthKm(t.coords))+(t.cupo?" · cupo "+t.cupo+" pescadores":"")+(open?" · abierto":" · cerrado")):sectorDetail(t)});
   bounds.push(...t.coords);
  });
  c.accesos.forEach(a=>{
   const m=L.marker([a.lat,a.lng],{icon:pinIcon(a.tipo)}).addTo(layer);
   m.bindTooltip(esc(a.nombre||ACCESS_TYPES[a.tipo]),{direction:"top",offset:[0,-14],className:"lab"});
-  m.on("click",e=>{if(mode)return;L.DomEvent.stop(e);readOnly?showInfo(a.nombre||ACCESS_TYPES[a.tipo],a.nota,ACCESS_TYPES[a.tipo]):openAcceso(a)});
+  m.on("click",e=>{if(mode)return;L.DomEvent.stop(e);readOnly?showInfo(a.nombre||ACCESS_TYPES[a.tipo],a.nota,ACCESS_TYPES[a.tipo]):accesoDetail(a)});
   bounds.push([a.lat,a.lng]);
  });
- if(!readOnly&&!mode){const hoyR=(c.reservas||[]).filter(r=>r.fecha===isoDay(0)&&r.estado==="confirmada"&&!r.salida);
+ if(!readOnly&&!mode&&capas.personas){const hoyR=(c.reservas||[]).filter(r=>r.fecha===isoDay(0)&&r.estado==="confirmada"&&!r.salida);
   c.tramos.forEach(t=>{const g=hoyR.filter(r=>r.sector===t.nombre);if(!g.length)return;const n=g.reduce((s,r)=>s+(+r.pescadores||0),0),dentro=g.some(r=>r.llegada);
-   const mid=t.coords[Math.floor(t.coords.length/2)];
+   const mid=t.coords[Math.floor(t.coords.length*.2)];
    L.marker(mid,{icon:L.divIcon({className:"",iconSize:[0,0],html:`<div class="ppl" style="${dentro?"":"background:#fff;color:var(--calafate);border-color:var(--calafate)"}">${ICON.person}${n}</div>`}),zIndexOffset:900}).addTo(layer)
     .on("click",e=>{L.DomEvent.stop(e);screenHoy()}).bindTooltip(g.map(r=>esc(r.quien)).join(", ")+(dentro?" · en el sector":" · llega hoy"),{direction:"top",offset:[0,-18],className:"lab"})})}
- if(fit&&bounds.length)map.fitBounds(bounds,{paddingTopLeft:[10,100],paddingBottomRight:[10,Math.round(innerHeight*(readOnly?.45:.55))],maxZoom:16});
+ if(fit&&bounds.length)map.fitBounds(bounds,pads());
 }
 
 function renderDraft(){
@@ -338,7 +380,7 @@ function setTop(html){$top.innerHTML=html}
 function setBottom(html){$bottom.innerHTML=html}
 
 function screenHome(){
- current=null;mode=null;draft=[];render();draftLayer.clearLayers();$wx.classList.add("hidden");backTo=screenHome;
+ closeSide();current=null;mode=null;draft=[];render();draftLayer.clearLayers();$wx.classList.add("hidden");backTo=screenHome;
  history.replaceState(null,"",location.pathname);
  setTop(`<div class="brand">${LOGO}ANGLER<span>MAP</span></div><div style="flex:1"></div><button class="round" id="cap" title="Capas">${ICON.capas}</button><button class="round" id="loc" title="Mi ubicación">${ICON.locate}</button>`);
  document.getElementById("cap").onclick=screenCapas;document.getElementById("loc").onclick=locate;
@@ -404,22 +446,88 @@ function openCampo(id){
 }
 function touch(){current.editado=Date.now();save();render()}
 
+const $side=document.getElementById("side");
+let sel=null,dockMin=innerWidth<760;
+function wide(){return innerWidth>=760}
+function pads(){return wide()?{paddingTopLeft:[40,80],paddingBottomRight:[40,40],maxZoom:16}:{paddingTopLeft:[10,100],paddingBottomRight:[10,document.body.classList.contains("detail")?Math.round(innerHeight*.62):dockMin?160:Math.round(innerHeight*.55)],maxZoom:16}}
+function relayout(){setTimeout(()=>map.invalidateSize(),30)}
+addEventListener("resize",relayout);
+function side(html){
+ $side.innerHTML=`<button class="sx" id="sx" title="Cerrar">${ICON.close}</button>`+html;$side.scrollTop=0;
+ $side.classList.remove("hidden");document.body.classList.add("detail");relayout();
+ document.getElementById("sx").onclick=closeSide;
+ const cl=document.getElementById("cl");if(cl)cl.onclick=closeSide;
+}
+function closeSide(){if($side.classList.contains("hidden"))return;$side.classList.add("hidden");document.body.classList.remove("detail");relayout();if(sel){sel=null;render()}}
+function nearest(ll,list,get){let best=null,bd=1e12;list.forEach(x=>{const d=map.distance(ll,get(x));if(d<bd){bd=d;best=x}});return best?[best,bd]:[null,0]}
+async function wxInto(id,ll){
+ const q=new URLSearchParams({latitude:(+ll[0]).toFixed(3),longitude:(+ll[1]).toFixed(3),current:"temperature_2m,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m",daily:"weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_gusts_10m_max",forecast_days:"3",timezone:"America/Punta_Arenas",wind_speed_unit:"kmh"});
+ try{const d=await(await fetch("https://api.open-meteo.com/v1/forecast?"+q)).json(),w=d.current,dd=d.daily,dn=["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"];
+  const el=document.getElementById(id);if(!el)return;
+  el.innerHTML=`<div class="kv"><span>Ahora</span><b>${Math.round(w.temperature_2m)}° · ${wxText(w.weather_code)}</b></div><div class="kv"><span>Viento</span><b>${Math.round(w.wind_speed_10m)} km/h ${wxDir(w.wind_direction_10m)} · ráfagas ${Math.round(w.wind_gusts_10m)}</b></div>
+  <div class="days">${dd.time.map((t,i)=>`<div class="day"><small>${i?dn[new Date(t+"T12:00").getDay()]:"Hoy"}</small><b>${Math.round(dd.temperature_2m_max[i])}° / ${Math.round(dd.temperature_2m_min[i])}°</b><small>${wxText(dd.weather_code[i])}</small><small>Ráfagas ${Math.round(dd.wind_gusts_10m_max[i])}</small></div>`).join("")}</div>`;
+ }catch(e){const el=document.getElementById(id);if(el)el.innerHTML='<div class="src">Clima sin conexión.</div>'}
+}
+function sectorDetail(t,fly){
+ const c=current,hoy=isoDay(0),R=c.reservas||[],open=t.abierto!==false,cu=+t.cupo||0,u=usados(hoy,t.nombre);
+ sel=t;render();
+ if(fly)map.fitBounds(t.coords,Object.assign(pads(),{maxZoom:14}));
+ const mid=t.coords[Math.floor(t.coords.length/2)];
+ const gente=R.filter(r=>r.fecha===hoy&&r.estado==="confirmada"&&r.sector===t.nombre);
+ const prox=R.filter(r=>r.sector===t.nombre&&r.fecha>hoy&&r.estado!=="rechazada").sort((a,b)=>a.fecha.localeCompare(b.fecha)).slice(0,4);
+ const [park,pd]=nearest(mid,c.accesos.filter(a=>a.tipo==="estacionamiento"),a=>[a.lat,a.lng]);
+ const [road]=park?nearest([park.lat,park.lng],c.caminos||[],k=>k.coords.reduce((b,p)=>map.distance([park.lat,park.lng],p)<map.distance([park.lat,park.lng],b)?p:b)):[null];
+ const rs=road?ROAD_STATES[road.estado]||ROAD_STATES.bueno:null;
+ side(`<h2>${esc(t.nombre)}</h2>
+  <span class="st ${open?"ok":"no"}">${open?"Abierto":"Cerrado"}</span><span class="st inf">${fmtKm(lengthKm(t.coords))} de río</span>${t.tarifa?`<span class="st inf">${clp(t.tarifa)} por pescador</span>`:""}
+  <div class="sec" style="margin-top:6px">Hoy</div>
+  ${open?`<div class="kv"><span>Cupos ocupados</span><b>${u} de ${cu}</b></div>`:""}
+  ${gente.length?gente.map(r=>`<div class="who"><div class="av ${r.llegada?"":"wait"}">${r.pescadores>1?r.pescadores:initials(r.quien)}</div><div class="tx"><b>${esc(r.quien)}</b><small>${r.salida?"Salió "+r.salida:r.llegada?"En el sector desde las "+r.llegada:"Llega hoy"+(r.hora?" a las "+r.hora:"")}</small></div></div>`).join(""):`<p style="margin:8px 0 0">${open?"Nadie reservado hoy.":"Sector cerrado."}</p>`}
+  <div class="sec">Clima en el sector</div><div id="wxd"><div class="src">Cargando…</div></div>
+  ${park?`<div class="sec">Cómo llegar</div><div class="kv"><span>Estacionamiento</span><b>${esc(park.nombre)} · ${pd<1000?Math.round(pd/10)*10+" m":fmtKm(pd/1000)} del río</b></div>${park.nota?`<div class="kv"><span>Nota</span><b>${esc(park.nota)}</b></div>`:""}${road?`<div class="kv"><span>${esc(road.nombre)}</span><b style="color:${rs[0]==="Bueno"?"var(--lenga)":rs[0]==="Regular"?"var(--coiron)":"var(--alerta)"}">${rs[0]}${road.fecha?` <small style="color:var(--muted);font-weight:400">${fdate(road.fecha)}</small>`:""}</b></div>`:""}`:""}
+  ${prox.length?`<div class="sec">Próximas reservas</div>${prox.map(r=>`<div class="kv"><span>${fday(r.fecha)} · ${esc(r.quien)}</span><b>${r.pescadores} <span class="tag ${r.estado}">${r.estado==="pendiente"?"Por aprobar":"Confirmada"}</span></b></div>`).join("")}`:""}
+  ${t.nota?`<div class="sec">Notas</div><div class="rules">${esc(t.nota)}</div>`:""}
+  <div class="row" style="margin-top:16px"><button class="secondary" id="ed">Editar sector</button>${open?'<button class="primary" style="height:46px" id="nr2">Anotar reserva</button>':""}</div>`);
+ document.getElementById("ed").onclick=()=>{closeSide();openTramo(t)};
+ const nr=document.getElementById("nr2");if(nr)nr.onclick=()=>{closeSide();newReserva(t.nombre)};
+ wxInto("wxd",mid);
+}
+function caminoDetail(k){
+ const st=ROAD_STATES[k.estado]||ROAD_STATES.bueno;
+ side(`<h2>${esc(k.nombre)}</h2><span class="st inf">${fmtKm(lengthKm(k.coords))}</span>${k.fecha?`<span class="st inf">Revisado ${fdate(k.fecha)}</span>`:""}
+  <div class="sec" style="margin-top:6px">Estado hoy · toca para actualizar</div>
+  <div class="seg" id="kq">${Object.entries(ROAD_STATES).map(([v,[t,col]])=>`<button data-k="${v}" class="${k.estado===v?"on":""}" style="box-shadow:inset 0 -3px 0 ${col}">${t}</button>`).join("")}</div>
+  ${k.nota?`<div class="rules">${esc(k.nota)}</div>`:""}
+  <button class="secondary" style="width:100%;margin-top:16px" id="ed">Editar camino</button>`);
+ $side.querySelectorAll("#kq button").forEach(b=>b.onclick=()=>{k.estado=b.dataset.k;k.fecha=Date.now();touch();toast("Estado actualizado");caminoDetail(k)});
+ document.getElementById("ed").onclick=()=>{closeSide();openCamino(k)};
+}
+function accesoDetail(a){
+ side(`<h2>${esc(a.nombre||ACCESS_TYPES[a.tipo])}</h2><span class="st inf">${ACCESS_TYPES[a.tipo]}</span>
+  ${a.nota?`<div class="rules" style="margin-top:6px">${esc(a.nota)}</div>`:""}
+  <div class="sec">Clima aquí</div><div id="wxd"><div class="src">Cargando…</div></div>
+  <button class="secondary" style="width:100%;margin-top:16px" id="ed">Editar acceso</button>`);
+ document.getElementById("ed").onclick=()=>{closeSide();openAcceso(a)};
+ wxInto("wxd",[a.lat,a.lng]);
+}
 let tabNow="hoy";
 function isoDay(off){const d=new Date();d.setDate(d.getDate()+off);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function hhmm(){const d=new Date();return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}
 function clp(n){return"$"+Math.round(n).toLocaleString("es-CL")}
 function initials(q){return String(q||"?").replace(/\(.*\)/,"").trim().split(/\s+/).slice(0,2).map(w=>w[0]).join("").toUpperCase()}
-function goTab(t){({hoy:screenHoy,res:screenReservas,mapa:screenEditor,campo:screenCampoTab})[t||tabNow]()}
+function goTab(t){if(!wide())closeSide();({hoy:screenHoy,res:screenReservas,mapa:screenEditor,campo:screenCampoTab})[t||tabNow]()}
 function topCampo(){
- setTop(`<button class="round" id="bk" title="Volver">${ICON.back}</button><div class="title">${esc(current.nombre)}${current.ejemplo?'<span class="demo">Ejemplo</span>':""}</div><button class="round" id="cap" title="Capas">${ICON.capas}</button><button class="round" id="loc" title="Mi ubicación">${ICON.locate}</button>`);
- document.getElementById("bk").onclick=screenHome;document.getElementById("cap").onclick=screenCapas;document.getElementById("loc").onclick=locate;
+ setTop(`<button class="round" id="sbt" title="Mostrar u ocultar panel">${ICON.panel}</button><button class="round" id="bk" title="Volver">${ICON.back}</button><div class="title">${esc(current.nombre)}${current.ejemplo?'<span class="demo">Ejemplo</span>':""}</div><button class="round" id="cap" title="Capas">${ICON.capas}</button><button class="round" id="loc" title="Mi ubicación">${ICON.locate}</button>`);
+ document.getElementById("bk").onclick=()=>{closeSide();screenHome()};document.getElementById("sbt").onclick=()=>{document.body.classList.toggle("sbc");relayout()};document.getElementById("cap").onclick=screenCapas;document.getElementById("loc").onclick=locate;
  loadWeather();
 }
 const TABS=[["hoy","Hoy","hoy"],["res","Reservas","reservas"],["mapa","Mapa","mapa"],["campo","Campo","campo"]];
-function dock(tab,body){
+function dock(tab,body,peek){
  tabNow=tab;backTo=()=>goTab();
- setBottom(`<div class="dock"><div class="grab"></div><div class="body">${body}</div><nav class="tabs">${TABS.map(([k,t,i])=>`<button class="tab ${k===tab?"on":""}" data-tab="${k}">${ICON[i]}${t}${k==="res"&&pend()?`<span class="badge">${pend()}</span>`:""}</button>`).join("")}</nav></div>`);
- $bottom.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>goTab(b.dataset.tab));
+ setBottom(`<div class="dock ${dockMin?"min":""}"><button class="grab" id="grab" aria-label="Mostrar u ocultar"></button><button class="peek" id="peek">${peek||TABS.find(x=>x[0]===tab)[1]}<small>Toca para ver más</small></button><div class="body">${body}</div><nav class="tabs">${TABS.map(([k,t,i])=>`<button class="tab ${k===tab?"on":""}" data-tab="${k}">${ICON[i]}${t}${k==="res"&&pend()?`<span class="badge">${pend()}</span>`:""}</button>`).join("")}</nav></div>`);
+ $bottom.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{if(b.dataset.tab===tabNow&&!wide()){dockMin=!dockMin}else dockMin=false;goTab(b.dataset.tab)});
+ const tg=()=>{dockMin=!dockMin;$bottom.querySelector(".dock").classList.toggle("min",dockMin)};
+ document.getElementById("grab").onclick=tg;document.getElementById("peek").onclick=tg;
 }
 function season(){const d=new Date(),y=d.getMonth()>=6?d.getFullYear():d.getFullYear()-1;return[y+"-10-01",(y+1)+"-05-31",y]}
 function screenHoy(){
@@ -452,11 +560,11 @@ function screenHoy(){
   <div class="sec">Temporada ${season()[2]}–${String(season()[2]+1).slice(2)}</div>
   <div class="stats"><div class="stat money"><b>${clp(ingresos)}</b><small>ingresos confirmados</small></div><div class="stat"><b>${dp}</b><small>días de pesca</small></div><div class="stat"><b>${temp.length}</b><small>reservas</small></div></div>
   ${c.ejemplo?'<div class="src">Tarifas, reservas y personas son de ejemplo.</div>':""}
-  <div class="sec">Sectores hoy</div>${sectores}`);
+  <div class="sec">Sectores hoy</div>${sectores}`,`${n?n+" pescador"+(n>1?"es":"")+" en el campo":"Nadie en el campo"}${pend()?" · "+pend()+" por responder":""}`);
  const gp=document.getElementById("gp");if(gp)gp.onclick=screenReservas;
  $bottom.querySelectorAll("[data-out]").forEach(b=>b.onclick=e=>{e.stopPropagation();R[+b.dataset.out].salida=hhmm();touch();toast("Salida registrada");screenHoy()});
  $bottom.querySelectorAll("[data-in]").forEach(b=>b.onclick=e=>{e.stopPropagation();R[+b.dataset.in].llegada=hhmm();touch();toast("Llegada registrada");screenHoy()});
- $bottom.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{const t=c.tramos.find(x=>x.nombre===b.dataset.go);if(t)map.fitBounds(t.coords,{paddingTopLeft:[20,110],paddingBottomRight:[20,Math.round(innerHeight*.6)],maxZoom:15})});
+ $bottom.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{const t=c.tramos.find(x=>x.nombre===b.dataset.go);if(t)sectorDetail(t,true)});
 }
 function screenEditor(){
  mode=null;draft=[];draftLayer.clearLayers();topCampo();
@@ -614,13 +722,13 @@ function screenReservas(){
  $bottom.querySelectorAll("[data-no]").forEach(b=>b.onclick=()=>{current.reservas[+b.dataset.no].estado="rechazada";touch();screenReservas()});
  document.getElementById("nr").onclick=newReserva;
 }
-function newReserva(){
+function newReserva(pre){
  if(!current.tramos.length){toast("Primero crea un sector del río");return}
  const hoy=new Date();hoy.setDate(hoy.getDate()+1);const def=hoy.getFullYear()+"-"+String(hoy.getMonth()+1).padStart(2,"0")+"-"+String(hoy.getDate()).padStart(2,"0");
  setBottom(`<div class="card"><h2>Nueva reserva</h2>
   <label class="lbl">Quién</label><input type="text" id="rq" placeholder="Nombre o empresa" maxlength="60">
   <label class="lbl">Fecha</label><input type="text" id="rf" value="${def}" inputmode="numeric" placeholder="AAAA-MM-DD">
-  <label class="lbl">Sector</label><select id="rs">${current.tramos.map(t=>`<option ${t.abierto===false?"disabled":""}>${esc(t.nombre)}</option>`).join("")}</select>
+  <label class="lbl">Sector</label><select id="rs">${current.tramos.map(t=>`<option ${t.abierto===false?"disabled":""} ${t.nombre===pre?"selected":""}>${esc(t.nombre)}</option>`).join("")}</select>
   <label class="lbl">Pescadores</label>${stepper("rp",1)}
   <div class="row"><button class="secondary" id="cx">Cancelar</button><button class="primary" style="height:46px" id="ok">Confirmar</button></div></div>`);
  bindStepper("rp",1,20);
@@ -765,13 +873,12 @@ function viewHome(){
   <div class="foot">${c.ejemplo?"Sectores, caminos, accesos y reservas son de ejemplo. ":""}Levantamiento territorial · AnglerMap${(c.predios||[]).length?" · Predios: SAG, cartografía referencial 1:50.000":""}</div></div>`);
 }
 function showInfo(title,nota,sub){
- setBottom(`<div class="card"><h2>${esc(title)}</h2><p>${esc(sub)}</p>${nota?`<div class="rules">${esc(nota)}</div>`:""}<button class="secondary" style="width:100%;margin-top:12px" id="cl">Volver</button></div>`);
- document.getElementById("cl").onclick=viewHome;
+ side(`<h2>${esc(title)}</h2><p>${esc(sub)}</p>${nota?`<div class="rules">${esc(nota)}</div>`:""}`);
 }
 
 /* ---------- Capas de información ---------- */
 const LAYERS_KEY="anglermap_tm_capas";
-let capas=(()=>{try{return Object.assign({sag:true,agua:true,caminos:true,estancias:true,dga:false,clima:true},JSON.parse(localStorage.getItem(LAYERS_KEY)))}catch(e){return{sag:true,agua:true,caminos:true,estancias:true,dga:false,clima:true}}})();
+let capas=(()=>{try{return Object.assign({sag:true,agua:true,caminos:true,estancias:true,dga:false,clima:true,personas:true,nombres:true},JSON.parse(localStorage.getItem(LAYERS_KEY)))}catch(e){return{sag:true,agua:true,caminos:true,estancias:true,dga:false,clima:true}}})();
 function saveCapas(){try{localStorage.setItem(LAYERS_KEY,JSON.stringify(capas))}catch(e){}}
 let backTo=()=>screenEditor();
 
@@ -780,7 +887,7 @@ const SAG_CREDIT="Red Predial de la Región de Magallanes, SAG (SIGREL 1996; act
 const sagLayer=L.layerGroup();let sagLoaded=false,sagFeatures=[];
 map.attributionControl.addAttribution("Predios © SAG (referencial)");
 function sagStyle(f){const mine=current&&(current.predios||[]).some(x=>x.id===f.properties.angler_id);
- return{color:mine?COLORS.limite:"#ffffff",weight:mine?2.5:1.2,opacity:mine?1:.7,fillColor:mine?COLORS.limite:"#ffffff",fillOpacity:mine?.12:.03,dashArray:mine?null:"4 4"}}
+ return{color:mine?COLORS.limite:"#ffffff",weight:mine?1.8:1,opacity:mine?1:.55,fillColor:mine?COLORS.limite:"#ffffff",fillOpacity:mine?.06:.02,dashArray:mine?null:"4 4"}}
 async function loadSAG(){
  if(!capas.sag){map.removeLayer(sagLayer);return}
  sagLayer.addTo(map);
@@ -800,17 +907,15 @@ function predioCoords(f){const g=f.geometry;const ring=g.type==="Polygon"?g.coor
 function predioSheet(f){
  const pr=f.properties,mine=current&&!readOnly&&(current.predios||[]).some(x=>x.id===pr.angler_id);
  const ha=pr.ha_sag?fmtHa(pr.ha_sag):"";
- setBottom(`<div class="card"><h2>${pr.rol?"Rol "+esc(pr.rol):"Predio sin rol"}</h2><p>${esc(pr.comuna||"")}${ha?" · "+ha+" según SAG":""}</p>
+ side(`<h2>${pr.rol?"Rol "+esc(pr.rol):"Predio sin rol"}</h2><p>${esc(pr.comuna||"")}${ha?" · "+ha+" según SAG":""}</p>
   ${current&&!readOnly?`<button class="primary" id="use">${mine?"Quitar de este campo":"Agregar a "+esc(current.nombre)}</button>`:""}
-  <div class="src">${esc(SAG_CREDIT)}</div>
-  <button class="secondary" style="width:100%;margin-top:10px" id="cl">Volver</button></div>`);
- document.getElementById("cl").onclick=()=>backTo();
+  <div class="src">${esc(SAG_CREDIT)}</div>`);
  const u=document.getElementById("use");
  if(u)u.onclick=()=>{
   current.predios=current.predios||[];
   if(mine)current.predios=current.predios.filter(x=>x.id!==pr.angler_id);
   else{current.predios.push({id:pr.angler_id,rol:pr.rol||"",ha:pr.ha_sag||0,coords:predioCoords(f)});toast((pr.rol?"Rol "+pr.rol:"Predio")+" agregado al campo")}
-  touch();loadSAG();screenEditor();
+  touch();loadSAG();closeSide();goTab();
  };
 }
 
@@ -885,12 +990,10 @@ async function sectorSheet(ll,ctx={}){
  if(ctx.agua)lines.push(`<div class="kv"><span>${esc(ctx.agua.k||"Agua")}</span><b>${esc(ctx.agua.n||"Sin nombre")}</b></div>`);
  if(ctx.camino)lines.push(`<div class="kv"><span>Camino ${esc(ctx.camino.c)}</span><b>${esc(ctx.camino.n||"")}</b></div><div class="kv"><span>Carpeta</span><b>${esc(ctx.camino.s||"Sin dato")} · ${esc(ctx.camino.t||"")}</b></div>`);
  if(pr)lines.push(`<div class="kv"><span>Predio SAG</span><b>Rol ${esc(pr.properties.rol||"s/i")}${pr.properties.ha_sag?" · "+fmtHa(pr.properties.ha_sag):""}</b></div>`);
- setBottom(`<div class="card"><h2>${ctx.agua?esc(ctx.agua.n||"Curso de agua"):ctx.camino?"Ruta "+esc(ctx.camino.c):"Este sector"}</h2>${lines.join("")}
+ side(`<h2>${ctx.agua?esc(ctx.agua.n||"Curso de agua"):ctx.camino?"Ruta "+esc(ctx.camino.c):"Este sector"}</h2>${lines.join("")}
   <div id="wxs" class="src" style="margin-top:12px">Cargando clima del sector…</div>
   ${pr&&current&&!readOnly?`<button class="primary" style="margin-top:12px" id="addp">Agregar predio a ${esc(current.nombre)}</button>`:""}
-  ${pr?`<div class="src">Predios: ${esc(SAG_CREDIT)}</div>`:""}
-  <button class="secondary" style="width:100%;margin-top:10px" id="cl">Volver</button></div>`);
- document.getElementById("cl").onclick=()=>backTo();
+  ${pr?`<div class="src">Predios: ${esc(SAG_CREDIT)}</div>`:""}`);
  const ap=document.getElementById("addp");if(ap)ap.onclick=()=>predioSheet(pr);
  const q=new URLSearchParams({latitude:ll.lat.toFixed(3),longitude:ll.lng.toFixed(3),current:"temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m",
   daily:"weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_gusts_10m_max",forecast_days:"3",timezone:"America/Punta_Arenas",wind_speed_unit:"kmh"});
@@ -922,11 +1025,9 @@ async function loadDGA(){
 }
 function dgaSheet(p){
  const rows=[["Caudal",dgaVal(p.CAUDAL_M3S," m³/s")],["Nivel del agua",dgaVal(p.NIVEL_AGUA_M," m")],["Tendencia",esc(p.TENDENCIA_Q||"Sin dato")],["Lluvia 24 h",dgaVal(p.PP24_MM," mm")],["Alerta",esc(p.NIVEL_ALERTA||p.ALERTA_SNIA||"Sin clasificación")]];
- setBottom(`<div class="card"><h2>${esc(p.NOMBRE||"Estación DGA")}</h2><p>Dato del ${esc(p.FECHA_DATO||p.FECHA_DESC||"día no informado")}</p>
+ side(`<h2>${esc(p.NOMBRE||"Estación DGA")}</h2><p>Dato del ${esc(p.FECHA_DATO||p.FECHA_DESC||"día no informado")}</p>
   ${rows.map(([a,b])=>`<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)"><span style="color:var(--muted)">${a}</span><b>${b}</b></div>`).join("")}
-  <div class="src">Fuente: DGA en línea. Datos provisionales. La estación no necesariamente mide el tramo del campo.</div>
-  <button class="secondary" style="width:100%;margin-top:12px" id="cl">Volver</button></div>`);
- document.getElementById("cl").onclick=()=>backTo();
+  <div class="src">Fuente: DGA en línea. Datos provisionales. La estación no necesariamente mide el tramo del campo.</div>`);
 }
 
 /* Clima: pronóstico Open-Meteo para el centro del campo o del mapa */
@@ -953,23 +1054,20 @@ $wx.onclick=()=>{
  const dn=["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"];
  let i0=h.time.findIndex(t=>t>=w.time);if(i0<0)i0=0;
  const hrs=[];for(let i=i0;i<h.time.length&&hrs.length<8;i+=3)hrs.push(i);
- setBottom(`<div class="card"><h2>${Math.round(w.temperature_2m)}° · ${wxText(w.weather_code)}</h2>
+ side(`<h2>${Math.round(w.temperature_2m)}° · ${wxText(w.weather_code)}</h2>
   <p>Sensación ${Math.round(w.apparent_temperature)}° · viento ${Math.round(w.wind_speed_10m)} km/h ${wxDir(w.wind_direction_10m)} · ráfagas ${Math.round(w.wind_gusts_10m)} km/h</p>
   <div class="hours">${hrs.map(i=>`<div class="hour"><small>${h.time[i].slice(11,16)}</small><b>${Math.round(h.temperature_2m[i])}°</b>${Math.round(h.wind_speed_10m[i])} km/h<br><small>${h.precipitation_probability[i]??0}% lluvia</small></div>`).join("")}</div>
   <div class="days">${d.time.map((t,i)=>`<div class="day"><small>${i?dn[new Date(t+"T12:00").getDay()]:"Hoy"}</small><b>${Math.round(d.temperature_2m_max[i])}° / ${Math.round(d.temperature_2m_min[i])}°</b><small>${wxText(d.weather_code[i])}</small><small>Ráfagas ${Math.round(d.wind_gusts_10m_max[i])} km/h</small><small>${d.precipitation_sum[i]} mm</small></div>`).join("")}</div>
-  <div class="src">Pronóstico Open-Meteo para el centro ${current&&current.limite?"del campo":"del mapa"}.</div>
-  <button class="secondary" style="width:100%;margin-top:12px" id="cl">Volver</button></div>`);
- document.getElementById("cl").onclick=()=>backTo();
+  <div class="src">Pronóstico Open-Meteo para el centro ${current&&current.limite?"del campo":"del mapa"}.</div>`);
 };
 
 /* Hoja de capas */
 function screenCapas(){
- const items=[["caminos","Caminos públicos","MOP Vialidad · rol y nombre"],["agua","Ríos, esteros y lagos","DGA · nombres oficiales"],["sag","Predios SAG","Deslindes referenciales · hoy solo Laguna Blanca"],["estancias","Nombres de estancias","OpenStreetMap · incompleto"],["dga","Caudal en línea","Estaciones DGA activas"],["clima","Clima del campo","Arriba a la izquierda, al abrir un campo"]];
- setBottom(`<div class="card"><h2>Capas</h2>${items.map(([k,t,s])=>`<button class="tog ${capas[k]?"on":""}" data-k="${k}"><div><b>${t}</b><small>${s}</small></div><span class="sw"></span></button>`).join("")}
+ const items=[...(current&&!readOnly?[["personas","Pescadores en el campo","Quién está hoy en cada sector"],["nombres","Nombres de sectores","Etiquetas sobre el río"]]:[]),["caminos","Caminos públicos","MOP Vialidad · rol y nombre"],["agua","Ríos, esteros y lagos","DGA · nombres oficiales"],["sag","Predios SAG","Deslindes referenciales · hoy solo Laguna Blanca"],["estancias","Nombres de estancias","OpenStreetMap · incompleto"],["dga","Caudal en línea","Estaciones DGA activas"],["clima","Clima del campo","Arriba a la izquierda, al abrir un campo"]];
+ side(`<h2>Qué ver en el mapa</h2>${items.map(([k,t,s])=>`<button class="tog ${capas[k]?"on":""}" data-k="${k}"><div><b>${t}</b><small>${s}</small></div><span class="sw"></span></button>`).join("")}
   <div class="src">Toca cualquier punto del mapa para ver el clima de ese sector. Toca un predio para agregarlo a tu campo. Por ahora la capa trae los 80 predios de Laguna Blanca; el resto de Magallanes se suma con el archivo completo del SAG. Si el dueño tiene su plano en Google Earth (KML o KMZ), súbelo con el botón Subir.</div>
-  <button class="primary" style="margin-top:12px" id="cl">Listo</button></div>`);
- $bottom.querySelectorAll(".tog").forEach(b=>b.onclick=()=>{const k=b.dataset.k;capas[k]=!capas[k];b.classList.toggle("on",capas[k]);saveCapas();refreshLayers()});
- document.getElementById("cl").onclick=()=>backTo();
+  <button class="primary" style="margin-top:12px" id="cl">Listo</button>`);
+ $side.querySelectorAll(".tog").forEach(b=>b.onclick=()=>{const k=b.dataset.k;capas[k]=!capas[k];b.classList.toggle("on",capas[k]);saveCapas();refreshLayers();render()});
 }
 function refreshLayers(){loadSAG();loadWater();loadRoads();loadEstancias();loadDGA();loadWeather()}
 let mvT=null;map.on("moveend",()=>{clearTimeout(mvT);mvT=setTimeout(()=>{loadWater();loadEstancias();if(!current||!current.limite){clearTimeout(wxT);wxT=setTimeout(loadWeather,600)}},500)});
