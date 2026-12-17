@@ -1174,7 +1174,8 @@
    "quien": "Natales Fly Fishing (2 clientes)",
    "estado": "pendiente",
    "nota": "Cliente extranjero, con guía.",
-   "operador": "Natales Fly Fishing"
+   "operador": "Natales Fly Fishing",
+   "m": 35
   },
   {
    "d": 2,
@@ -1182,7 +1183,8 @@
    "pescadores": 2,
    "quien": "Felipe y Tomás S.",
    "estado": "pendiente",
-   "nota": "Primera vez en el campo."
+   "nota": "Primera vez en el campo.",
+   "m": 180
   },
   {
    "d": 3,
@@ -1190,7 +1192,8 @@
    "pescadores": 2,
    "quien": "Grupo de 2 pescadores",
    "estado": "pendiente",
-   "nota": "Piden ir sin guía."
+   "nota": "Piden ir sin guía.",
+   "m": 420
   },
   {
    "d": 2,
@@ -1199,7 +1202,8 @@
    "quien": "Natales Fly Fishing (2 clientes)",
    "operador": "Natales Fly Fishing",
    "estado": "pendiente",
-   "nota": "Sin preferencia de sector. Clientes con experiencia en río chico."
+   "nota": "Sin preferencia de sector. Clientes con experiencia en río chico.",
+   "m": 180
   },
   {
    "d": 4,
@@ -1226,7 +1230,9 @@
    "estado": "confirmada",
    "llegada": "08:00",
    "salida": "19:30",
-   "nota": ""
+   "nota": "",
+   "peces": 2,
+   "informe": "Truchas marrones chicas, una grande en el pozón."
   },
   {
    "d": -28,
@@ -1236,7 +1242,9 @@
    "estado": "confirmada",
    "llegada": "08:00",
    "salida": "19:30",
-   "nota": ""
+   "nota": "",
+   "peces": 1,
+   "informe": ""
   },
   {
    "d": -28,
@@ -1246,7 +1254,9 @@
    "estado": "confirmada",
    "llegada": "08:00",
    "salida": "19:30",
-   "nota": ""
+   "nota": "",
+   "peces": 5,
+   "informe": "Agua algo turbia después de la lluvia."
   },
   {
    "d": -26,
@@ -1256,7 +1266,9 @@
    "estado": "confirmada",
    "llegada": "08:00",
    "salida": "19:30",
-   "nota": ""
+   "nota": "",
+   "peces": 2,
+   "informe": "Mucho viento en la tarde."
   },
   {
    "d": -24,
@@ -1266,7 +1278,9 @@
    "estado": "confirmada",
    "llegada": "08:00",
    "salida": "19:30",
-   "nota": ""
+   "nota": "",
+   "peces": 1,
+   "informe": "Mucho viento en la tarde."
   },
   {
    "d": -23,
@@ -1276,7 +1290,9 @@
    "estado": "confirmada",
    "llegada": "08:00",
    "salida": "19:30",
-   "nota": ""
+   "nota": "",
+   "peces": 5,
+   "informe": "Buena eclosión a mediodía."
   },
   {
    "d": -23,
@@ -1287,7 +1303,9 @@
    "llegada": "08:00",
    "salida": "19:30",
    "nota": "",
-   "operador": "Magallanes Fly Fishing"
+   "operador": "Magallanes Fly Fishing",
+   "peces": 3,
+   "informe": "Mucho viento en la tarde."
   },
   {
    "d": -22,
@@ -1298,7 +1316,9 @@
    "llegada": "08:00",
    "salida": "19:30",
    "nota": "",
-   "operador": "Pristine Waters"
+   "operador": "Pristine Waters",
+   "peces": 2,
+   "informe": "Buena eclosión a mediodía."
   },
   {
    "d": -20,
@@ -1309,7 +1329,9 @@
    "llegada": "08:00",
    "salida": "19:30",
    "nota": "",
-   "operador": "Natales Fly Fishing"
+   "operador": "Natales Fly Fishing",
+   "peces": 4,
+   "informe": "Truchas marrones chicas, una grande en el pozón."
   },
   {
    "d": -19,
@@ -1319,7 +1341,9 @@
    "estado": "confirmada",
    "llegada": "08:00",
    "salida": "19:30",
-   "nota": ""
+   "nota": "",
+   "peces": 2,
+   "informe": "Mucho viento en la tarde."
   },
   {
    "d": -18,
@@ -1329,7 +1353,9 @@
    "estado": "confirmada",
    "llegada": "08:00",
    "salida": "19:30",
-   "nota": ""
+   "nota": "",
+   "peces": 3,
+   "informe": "Río claro, buen nivel."
   },
   {
    "d": -14,
@@ -1339,7 +1365,9 @@
    "estado": "confirmada",
    "llegada": "08:00",
    "salida": "19:30",
-   "nota": ""
+   "nota": "",
+   "peces": 0,
+   "informe": ""
   },
   {
    "d": -14,
@@ -1349,7 +1377,9 @@
    "estado": "confirmada",
    "llegada": "08:00",
    "salida": "19:30",
-   "nota": ""
+   "nota": "",
+   "peces": 3,
+   "informe": "Truchas marrones chicas, una grande en el pozón."
   },
   {
    "d": -12,
@@ -1359,7 +1389,9 @@
    "estado": "confirmada",
    "llegada": "08:00",
    "salida": "19:30",
-   "nota": ""
+   "nota": "",
+   "peces": 2,
+   "informe": "Río claro, buen nivel."
   },
   {
    "d": -11,
@@ -1369,7 +1401,9 @@
    "estado": "confirmada",
    "llegada": "08:00",
    "salida": "19:30",
-   "nota": ""
+   "nota": "",
+   "peces": 3,
+   "informe": "Truchas marrones chicas, una grande en el pozón."
   },
   {
    "d": -11,
@@ -1379,7 +1413,9 @@
    "estado": "confirmada",
    "llegada": "08:00",
    "salida": "19:30",
-   "nota": ""
+   "nota": "",
+   "peces": 4,
+   "informe": "Mucho viento en la tarde."
   },
   {
    "d": -9,
@@ -1389,7 +1425,9 @@
    "estado": "confirmada",
    "llegada": "08:00",
    "salida": "19:30",
-   "nota": ""
+   "nota": "",
+   "peces": 4,
+   "informe": ""
   },
   {
    "d": -7,
@@ -1399,7 +1437,9 @@
    "estado": "confirmada",
    "llegada": "08:00",
    "salida": "19:30",
-   "nota": ""
+   "nota": "",
+   "peces": 5,
+   "informe": "Buena eclosión a mediodía."
   },
   {
    "d": -7,
@@ -1409,7 +1449,9 @@
    "estado": "confirmada",
    "llegada": "08:00",
    "salida": "19:30",
-   "nota": ""
+   "nota": "",
+   "peces": 2,
+   "informe": "Río claro, buen nivel."
   },
   {
    "d": -4,
@@ -1419,7 +1461,9 @@
    "estado": "confirmada",
    "llegada": "08:00",
    "salida": "19:30",
-   "nota": ""
+   "nota": "",
+   "peces": 2,
+   "informe": "Agua algo turbia después de la lluvia."
   },
   {
    "d": -3,
@@ -1429,7 +1473,9 @@
    "estado": "confirmada",
    "llegada": "08:00",
    "salida": "19:30",
-   "nota": ""
+   "nota": "",
+   "peces": 3,
+   "informe": "Mucho viento en la tarde."
   },
   {
    "d": -2,
@@ -1439,7 +1485,9 @@
    "estado": "confirmada",
    "llegada": "08:00",
    "salida": "19:30",
-   "nota": ""
+   "nota": "",
+   "peces": 3,
+   "informe": "Mucho viento en la tarde."
   },
   {
    "d": -2,
@@ -1449,7 +1497,9 @@
    "estado": "confirmada",
    "llegada": "08:00",
    "salida": "19:30",
-   "nota": ""
+   "nota": "",
+   "peces": 3,
+   "informe": "Buena eclosión a mediodía."
   },
   {
    "d": -1,
@@ -1460,7 +1510,9 @@
    "llegada": "08:00",
    "salida": "19:30",
    "nota": "",
-   "operador": "Greyfox Outdoors"
+   "operador": "Greyfox Outdoors",
+   "peces": 3,
+   "informe": "Buena eclosión a mediodía."
   },
   {
    "d": -1,
@@ -1470,7 +1522,275 @@
    "estado": "confirmada",
    "llegada": "08:00",
    "salida": "19:30",
+   "nota": "",
+   "peces": 2,
+   "informe": "Agua algo turbia después de la lluvia."
+  },
+  {
+   "d": 0,
+   "sector": "Sector Los Pozones",
+   "pescadores": 2,
+   "quien": "Magallanes Fly Fishing (2 clientes)",
+   "operador": "Magallanes Fly Fishing",
+   "estado": "confirmada",
+   "llegada": "07:30",
+   "nota": "Guía: Claudio."
+  },
+  {
+   "d": 0,
+   "sector": "Sector Cabecera",
+   "pescadores": 1,
+   "quien": "Flygonia (1 cliente)",
+   "operador": "Flygonia",
+   "estado": "confirmada",
+   "llegada": "06:50",
+   "nota": "Caminata larga, lleva radio."
+  },
+  {
+   "d": 0,
+   "sector": "Sector Las Vegas",
+   "pescadores": 1,
+   "quien": "Juan P.",
+   "estado": "confirmada",
+   "llegada": "06:30",
+   "salida": "13:10",
+   "peces": 3,
+   "informe": "Buena actividad temprano, después mucho viento.",
    "nota": ""
+  },
+  {
+   "d": 1,
+   "sector": "Sector Cabecera",
+   "pescadores": 1,
+   "quien": "Flygonia (1 cliente)",
+   "operador": "Flygonia",
+   "estado": "pendiente",
+   "m": 12,
+   "nota": "Mismo cliente de hoy, quiere repetir."
+  },
+  {
+   "d": 2,
+   "sector": "Sector El Casco",
+   "pescadores": 1,
+   "quien": "Martín R.",
+   "estado": "pendiente",
+   "m": 58,
+   "nota": "Pescador local, va solo."
+  },
+  {
+   "d": 3,
+   "sector": "Vegas Malas Sur",
+   "pescadores": 2,
+   "quien": "Magallanes Fly Fishing (2 clientes)",
+   "operador": "Magallanes Fly Fishing",
+   "estado": "pendiente",
+   "m": 240,
+   "nota": ""
+  },
+  {
+   "d": 5,
+   "sector": "Sector La Junta",
+   "pescadores": 3,
+   "quien": "Greyfox Outdoors (3 clientes)",
+   "operador": "Greyfox Outdoors",
+   "estado": "pendiente",
+   "m": 610,
+   "nota": "Grupo de EE.UU., día completo."
+  },
+  {
+   "d": 7,
+   "sector": "Sector Recodo Largo",
+   "pescadores": 2,
+   "quien": "Pristine Waters (2 clientes)",
+   "operador": "Pristine Waters",
+   "estado": "pendiente",
+   "m": 1300,
+   "nota": ""
+  },
+  {
+   "d": 1,
+   "sector": "Sector Los Pozones",
+   "pescadores": 2,
+   "quien": "Magallanes Fly Fishing (2 clientes)",
+   "estado": "confirmada",
+   "nota": "",
+   "operador": "Magallanes Fly Fishing"
+  },
+  {
+   "d": 1,
+   "sector": "Sector Recodo Largo",
+   "pescadores": 2,
+   "quien": "Greyfox Outdoors (2 clientes)",
+   "estado": "confirmada",
+   "nota": "",
+   "operador": "Greyfox Outdoors"
+  },
+  {
+   "d": 1,
+   "sector": "Vegas Malas Sur",
+   "pescadores": 2,
+   "quien": "Pristine Waters (2 clientes)",
+   "estado": "confirmada",
+   "nota": "",
+   "operador": "Pristine Waters"
+  },
+  {
+   "d": 2,
+   "sector": "Sector La Junta",
+   "pescadores": 3,
+   "quien": "Pristine Waters (3 clientes)",
+   "estado": "confirmada",
+   "nota": "",
+   "operador": "Pristine Waters"
+  },
+  {
+   "d": 2,
+   "sector": "Sector Cabecera",
+   "pescadores": 1,
+   "quien": "Flygonia (1 cliente)",
+   "estado": "confirmada",
+   "nota": "",
+   "operador": "Flygonia"
+  },
+  {
+   "d": 3,
+   "sector": "Sector Las Vegas",
+   "pescadores": 2,
+   "quien": "Natales Fly Fishing (2 clientes)",
+   "estado": "confirmada",
+   "nota": "",
+   "operador": "Natales Fly Fishing"
+  },
+  {
+   "d": 3,
+   "sector": "Sector Recodo Largo",
+   "pescadores": 1,
+   "quien": "Sebastián y Diego",
+   "estado": "confirmada",
+   "nota": ""
+  },
+  {
+   "d": 4,
+   "sector": "Sector Los Pozones",
+   "pescadores": 2,
+   "quien": "Pristine Waters (2 clientes)",
+   "estado": "confirmada",
+   "nota": "",
+   "operador": "Pristine Waters"
+  },
+  {
+   "d": 4,
+   "sector": "Sector La Junta",
+   "pescadores": 1,
+   "quien": "Ignacio M.",
+   "estado": "confirmada",
+   "nota": ""
+  },
+  {
+   "d": 5,
+   "sector": "Sector El Casco",
+   "pescadores": 2,
+   "quien": "Natales Fly Fishing (2 clientes)",
+   "estado": "confirmada",
+   "nota": "",
+   "operador": "Natales Fly Fishing"
+  },
+  {
+   "d": 5,
+   "sector": "Sector Cabecera",
+   "pescadores": 1,
+   "quien": "Flygonia (1 cliente)",
+   "estado": "confirmada",
+   "nota": "",
+   "operador": "Flygonia"
+  },
+  {
+   "d": 6,
+   "sector": "Sector Recodo Largo",
+   "pescadores": 3,
+   "quien": "Greyfox Outdoors (3 clientes)",
+   "estado": "confirmada",
+   "nota": "",
+   "operador": "Greyfox Outdoors"
+  },
+  {
+   "d": 6,
+   "sector": "Sector Las Vegas",
+   "pescadores": 1,
+   "quien": "Paula R.",
+   "estado": "confirmada",
+   "nota": ""
+  },
+  {
+   "d": 8,
+   "sector": "Sector La Junta",
+   "pescadores": 2,
+   "quien": "Magallanes Fly Fishing (2 clientes)",
+   "estado": "confirmada",
+   "nota": "",
+   "operador": "Magallanes Fly Fishing"
+  },
+  {
+   "d": 8,
+   "sector": "Sector Los Pozones",
+   "pescadores": 2,
+   "quien": "Pristine Waters (2 clientes)",
+   "estado": "confirmada",
+   "nota": "",
+   "operador": "Pristine Waters"
+  },
+  {
+   "d": 9,
+   "sector": "Vegas Malas Sur",
+   "pescadores": 2,
+   "quien": "Natales Fly Fishing (2 clientes)",
+   "estado": "confirmada",
+   "nota": "",
+   "operador": "Natales Fly Fishing"
+  },
+  {
+   "d": 10,
+   "sector": "Sector Recodo Largo",
+   "pescadores": 2,
+   "quien": "Greyfox Outdoors (2 clientes)",
+   "estado": "confirmada",
+   "nota": "",
+   "operador": "Greyfox Outdoors"
+  },
+  {
+   "d": 10,
+   "sector": "Sector Cabecera",
+   "pescadores": 1,
+   "quien": "Flygonia (1 cliente)",
+   "estado": "confirmada",
+   "nota": "",
+   "operador": "Flygonia"
+  },
+  {
+   "d": 11,
+   "sector": "Sector La Junta",
+   "pescadores": 3,
+   "quien": "Pristine Waters (3 clientes)",
+   "estado": "confirmada",
+   "nota": "",
+   "operador": "Pristine Waters"
+  },
+  {
+   "d": 12,
+   "sector": "Sector El Casco",
+   "pescadores": 1,
+   "quien": "Club de pesca local",
+   "estado": "confirmada",
+   "nota": ""
+  },
+  {
+   "d": 13,
+   "sector": "Sector Los Pozones",
+   "pescadores": 2,
+   "quien": "Magallanes Fly Fishing (2 clientes)",
+   "estado": "confirmada",
+   "nota": "",
+   "operador": "Magallanes Fly Fishing"
   }
  ],
  "predios_extra": [
@@ -1496,6 +1816,35 @@
   {
    "nombre": "Flygonia",
    "contacto": "[por confirmar]"
+  }
+ ],
+ "notas": [
+  {
+   "m": 45,
+   "tag": "campo",
+   "sector": "Sector El Cajón",
+   "texto": "Ovejas con cría en El Cajón hasta fin de mes. Mantener cerrado."
+  },
+  {
+   "m": 300,
+   "tag": "anglermap",
+   "texto": "Me gustaría que los operadores vean el estado del camino antes de venir."
+  },
+  {
+   "m": 1500,
+   "tag": "operadores",
+   "texto": "Greyfox dejó portón abierto la semana pasada. Recordarles la regla."
+  },
+  {
+   "m": 2900,
+   "tag": "anglermap",
+   "texto": "¿Se puede cobrar distinto en temporada alta (enero-febrero)?"
+  },
+  {
+   "m": 4300,
+   "tag": "campo",
+   "sector": "Vegas Malas Norte",
+   "texto": "Puente de madera del camino a Vegas Malas Norte en mal estado. Ver con el capataz."
   }
  ]
 }

@@ -163,6 +163,10 @@ label.lbl{display:block;color:var(--muted);font-size:13px;font-weight:600;margin
 .pin{width:22px;height:22px;border-radius:50%;background:var(--paper);border:2px solid var(--ink);display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.5)}
 .pin svg{width:13px;height:13px}
 .pin.pub{background:#1E6FD9;border-color:#fff;color:#fff;width:26px;height:26px}
+.feed{display:flex;flex-direction:column}.fe{display:grid;grid-template-columns:10px 1fr auto;gap:10px;align-items:start;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 0;cursor:pointer;font-size:14px}.fe i{width:8px;height:8px;border-radius:50%;margin-top:6px}.fe small{color:var(--muted);font-size:12px;white-space:nowrap}
+.note{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:#fff;font-size:14px}.note .nh{font-size:12px;font-weight:700;margin-bottom:4px;display:flex;gap:4px}.note .nh small{margin-left:auto;color:var(--muted);font-weight:400}.nx{background:none;border:0;color:var(--alerta);font-size:12px;padding:4px 0 0;cursor:pointer}
+.step{display:flex;align-items:center;gap:14px;margin-bottom:12px}.step button{width:48px;height:44px;font-size:22px}.step b{font-size:24px;min-width:30px;text-align:center}
+.chip.on{background:var(--ink);color:#fff}button.chip{cursor:pointer;border:1px solid var(--line)}
 .eqbar{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:2000;background:var(--calafate);color:#fff;font-size:12px;font-weight:600;padding:3px 12px;border-radius:0 0 10px 10px}
 .ppl{display:flex;align-items:center;gap:3px;height:24px;padding:0 8px 0 3px;border-radius:12px;font-size:12px!important;background:var(--calafate);color:#fff;font-weight:800;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.5);border:2px solid #fff;white-space:nowrap;width:max-content;transform:translate(-50%,-50%)}
 .ppl svg{width:15px;height:15px}
@@ -444,7 +448,7 @@ function screenHome(){
  document.getElementById("mc").onclick=screenCampos;document.getElementById("op").onclick=openPilot;
 }
 const PILOT={nombre:"Osiana",id:"ID_05813",rol:"5111-015"};
-const DEMO_V=8;
+const DEMO_V=9;
 async function seedPilot(){
  if(!sagLoaded){try{const d=await(await fetch("data/sag/laguna_blanca_reference.geojson")).json();sagFeatures=d.features||[];sagLoaded=true}catch(e){}}
  const f=sagFeatures.find(x=>x.properties.angler_id===PILOT.id);
@@ -453,7 +457,7 @@ async function seedPilot(){
  try{const d=await(await fetch("data/demo/osiana.json")).json();
   c.ejemplo=true;c.demoV=DEMO_V;c.accesos=d.accesos.map(a=>Object.assign({id:uid()},a));c.tramos=d.tramos.map(t=>Object.assign({id:uid()},t));
   (d.predios_extra||[]).forEach(id=>{const g=sagFeatures.find(x=>x.properties.angler_id===id);if(g&&!c.predios.some(p=>p.id===id))c.predios.push({id,rol:g.properties.rol,ha:g.properties.ha_sag||0,coords:predioCoords(g)})});
-  c.caminos=d.caminos.map(k=>Object.assign({id:uid(),fecha:Date.now()-864e5*3},k));c.reglas=d.reglas;c.contacto=d.contacto;c.operadores=d.operadores||[];c.reservas=d.reservas.map(r=>{const x=Object.assign({},r);if(x.d!==undefined){x.fecha=isoDay(x.d);delete x.d}return x});}catch(e){}
+  c.caminos=d.caminos.map(k=>Object.assign({id:uid(),fecha:Date.now()-864e5*3},k));c.reglas=d.reglas;c.contacto=d.contacto;c.operadores=d.operadores||[];c.reservas=d.reservas.map(r=>{const x=Object.assign({},r);if(x.d!==undefined){x.fecha=isoDay(x.d);delete x.d}if(x.m!==undefined){x.creada=Date.now()-x.m*6e4;delete x.m}else if(x.estado!=="pendiente"&&x.fecha>=isoDay(0)){x.creada=Date.now()-864e5*(2+(x.pescadores%3));x.resp=x.creada+36e5*2}return x});c.notas=(d.notas||[]).map(n=>({id:uid(),t:Date.now()-n.m*6e4,tag:n.tag,sector:n.sector||"",texto:n.texto}));}catch(e){}
  db.campos.push(c);save();openCampo(c.id);
 }
 function openPilot(){const c=db.campos.find(c=>(c.predios||[]).some(p=>p.id===PILOT.id));if(c&&((c.ejemplo&&c.demoV===DEMO_V)||(!c.ejemplo&&c.tramos.length)))openCampo(c.id);else{if(c)db.campos=db.campos.filter(x=>x!==c);seedPilot()}}
@@ -587,7 +591,7 @@ function registroSide(){
  const c=current,hoy=isoDay(0);
  const rs=(c.reservas||[]).filter(r=>r.estado==="confirmada"&&r.fecha<=hoy&&r.llegada).sort((a,b)=>(b.fecha+b.llegada).localeCompare(a.fecha+a.llegada)).slice(0,40);
  side(`<h2>Registro de ingresos</h2><p>Quién entró al campo, a qué sector y a qué hora. Se llena solo al marcar "Llegó" y "Salida".</p>
-  ${rs.map(r=>`<div class="kv"><span>${r.fecha===hoy?"Hoy":fday(r.fecha)} · ${esc(r.quien)}<br><small>${esc(secName(r.sector))}</small></span><b>${r.llegada}–${r.salida||'<span style="color:var(--alerta)">dentro</span>'}</b></div>`).join("")||"<p>Aún no hay ingresos registrados.</p>"}
+  ${rs.map(r=>`<div class="kv"><span>${r.fecha===hoy?"Hoy":fday(r.fecha)} · ${esc(r.quien)}<br><small>${esc(secName(r.sector))}</small></span><b>${r.llegada}–${r.salida||'<span style="color:var(--alerta)">dentro</span>'}${r.peces!=null?`<small style="display:block;font-weight:400;color:var(--muted)">${r.peces} pec${r.peces==1?"":"es"}</small>`:""}</b></div>${r.informe?`<div style="font-size:13px;color:var(--muted);margin:-4px 0 6px">${esc(r.informe)}</div>`:""}`).join("")||"<p>Aún no hay ingresos registrados.</p>"}
   ${c.ejemplo?'<div class="src">Registros de ejemplo.</div>':""}`);
 }
 let tabNow="hoy";
@@ -630,7 +634,10 @@ function screenHoy(){
  const [s0,s1]=season();
  const temp=R.filter(r=>r.estado==="confirmada"&&r.fecha>=s0&&r.fecha<=s1);
  const tar=r=>{const t=c.tramos.find(x=>x.nombre===r.sector);return t&&t.tarifa?+t.tarifa:0};
- const ingresos=temp.reduce((s,r)=>s+(+r.pescadores||0)*tar(r),0),dp=sum(temp);
+ const val=r=>(+r.pescadores||0)*tar(r),ingresos=temp.reduce((s,r)=>s+val(r),0),dp=sum(temp);
+ const cobrado=temp.filter(r=>r.fecha<hoy||(r.fecha===hoy&&r.llegada)).reduce((s,r)=>s+val(r),0),porCobrar=ingresos-cobrado;
+ const peces=R.reduce((s,r)=>s+(+r.peces||0),0);
+ const rt=R.filter(r=>r.resp&&r.creada).map(r=>r.resp-r.creada);const respM=rt.length?rt.reduce((a,b)=>a+b,0)/rt.length/36e5:null;const respT=respM==null?"–":respM<1?"< 1 h":Math.round(respM)+" h";
  const cupoHoy=c.tramos.filter(t=>t.abierto!==false).reduce((s,t)=>s+(+t.cupo||0),0),usadosHoy=sum(conf);
  const cnt={libre:0,reservado:0,ocupado:0,cerrado:0};c.tramos.forEach(t=>cnt[semaforo(t).k]++);
  const semaBar=`<div class="sema">${Object.entries(SEMA).map(([k,[l,col]])=>`<div><i style="background:${col}"></i><b>${cnt[k]}</b><small>${l}${cnt[k]===1?"":"s"}</small></div>`).join("")}</div>`;
@@ -644,13 +651,65 @@ function screenHoy(){
   ${vienen.length?`<div class="sec">Llegan hoy</div>${vienen.map(r=>who(r,idx(r),"wait")).join("")}`:""}
   ${fuera.length?`<div class="sec">Ya salieron</div>${fuera.map(r=>who(r,idx(r),"out")).join("")}`:""}
   <div class="sec">Temporada ${season()[2]}–${String(season()[2]+1).slice(2)}</div>
-  <div class="stats"><div class="stat money"><b>${clp(ingresos)}</b><small>ingresos confirmados</small></div><div class="stat"><b>${dp}</b><small>días de pesca</small></div><div class="stat"><b>${temp.length}</b><small>reservas</small></div></div>
+  <div class="stats" style="grid-template-columns:1fr 1fr"><div class="stat money"><b>${clp(cobrado)}</b><small>ingresos de días ya pescados</small></div><div class="stat"><b>${clp(porCobrar)}</b><small>reservado por venir</small></div></div>
+  <div class="stats" style="margin-top:8px;grid-template-columns:repeat(4,1fr)"><div class="stat"><b>${dp}</b><small>días de pesca</small></div><div class="stat"><b>${temp.length}</b><small>reservas</small></div><div class="stat"><b>${peces}</b><small>peces</small></div><div class="stat"><b>${respT}</b><small>respondes en</small></div></div>
+  ${feed()}
+  <button class="item" id="gn" style="margin-top:10px"><div><b>Libreta de notas</b><small>${(c.notas||[]).length?esc((c.notas[0].texto||"").slice(0,60))+"…":"Anota lo que pasa en el campo"}</small></div><span class="chev">›</span></button>
   ${c.ejemplo?'<div class="src">Tarifas, reservas y personas son de ejemplo.</div>':""}
   `,`${n?n+" pescador"+(n>1?"es":"")+" en el campo":"Nadie en el campo"}${pend()?" · "+pend()+" por responder":""}`);
- const gp=document.getElementById("gp");if(gp)gp.onclick=screenReservas;
- $bottom.querySelectorAll("[data-out]").forEach(b=>b.onclick=e=>{e.stopPropagation();R[+b.dataset.out].salida=hhmm();touch();toast("Salida registrada");screenHoy()});
+ const gp=document.getElementById("gp");if(gp)gp.onclick=screenReservas;document.getElementById("gn").onclick=()=>notasSide();
+ $bottom.querySelectorAll("[data-fe]").forEach(b=>b.onclick=()=>{const r=R[+b.dataset.fe];if(r.estado==="pendiente")screenReservas();else{const t=c.tramos.find(x=>x.nombre===r.sector);if(t)sectorDetail(t,true)}});
+ $bottom.querySelectorAll("[data-out]").forEach(b=>b.onclick=e=>{e.stopPropagation();salidaSide(R[+b.dataset.out])});
  $bottom.querySelectorAll("[data-in]").forEach(b=>b.onclick=e=>{e.stopPropagation();R[+b.dataset.in].llegada=hhmm();touch();toast("Llegada registrada");screenHoy()});
  $bottom.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{const t=c.tramos.find(x=>x.nombre===b.dataset.go);if(t)sectorDetail(t,true)});
+}
+function ago(t){const m=Math.round((Date.now()-t)/6e4);return m<1?"recién":m<60?"hace "+m+" min":m<1440?"hace "+Math.round(m/60)+" h":"hace "+Math.round(m/1440)+" d"}
+function feed(){
+ const c=current,R=c.reservas||[],hoy=isoDay(0),ev=[];
+ const tm=h=>{const[a,b]=h.split(":");const d=new Date();d.setHours(+a,+b,0,0);return+d};
+ R.forEach((r,i)=>{const s=esc(secName(r.sector||"")||"sin sector");
+  if(r.creada)ev.push([r.creada,i,"var(--coiron)",`<b>${esc(r.quien)}</b> pidió ${r.pescadores} cupo${r.pescadores>1?"s":""} · ${s} · ${fday(r.fecha)}`]);
+  if(r.resp)ev.push([r.resp,i,r.estado==="rechazada"?"var(--alerta)":"var(--lenga)",`${r.estado==="rechazada"?"Rechazaste":"Aprobaste"} a <b>${esc(r.quien)}</b> · ${s}`]);
+  if(r.fecha===hoy&&r.llegada)ev.push([tm(r.llegada),i,SEMA.ocupado[1],`<b>${esc(r.quien)}</b> entró a ${s}`]);
+  if(r.fecha===hoy&&r.salida)ev.push([tm(r.salida),i,SEMA.cerrado[1],`<b>${esc(r.quien)}</b> salió de ${s}${r.peces!=null?" · "+r.peces+" pec"+(r.peces==1?"":"es"):""}`]);});
+ ev.sort((a,b)=>b[0]-a[0]);
+ const list=ev.filter(e=>e[0]<=Date.now()).slice(0,7);
+ if(!list.length)return"";
+ return `<div class="sec">Movimiento reciente</div><div class="feed">${list.map(([t,i,col,tx])=>`<button class="fe" data-fe="${i}"><i style="background:${col}"></i><span>${tx}</span><small>${ago(t)}</small></button>`).join("")}</div>`;
+}
+function salidaSide(r){
+ let n=0;
+ side(`<h2>Salida de ${esc(r.quien)}</h2><p>${esc(secName(r.sector))} · entró ${r.llegada||"–"}</p>
+  <label class="lbl">¿Cuántos peces sacaron? (opcional)</label>
+  <div class="step"><button class="secondary" id="pm">−</button><b id="pv2">0</b><button class="secondary" id="pp">+</button></div>
+  <label class="lbl">Comentario del día (opcional)</label><input type="text" id="pi" placeholder="Ej: río claro, mucho viento en la tarde" maxlength="120">
+  <button class="primary" id="pok">Registrar salida</button>
+  <div class="src">Con estos datos armamos el informe de temporada del campo: peces por sector y estado del río.</div>`);
+ const v=document.getElementById("pv2");
+ document.getElementById("pm").onclick=()=>{n=Math.max(0,n-1);v.textContent=n};document.getElementById("pp").onclick=()=>{n++;v.textContent=n};
+ document.getElementById("pok").onclick=()=>{r.salida=hhmm();r.peces=n;const i=document.getElementById("pi").value.trim();if(i)r.informe=i;touch();closeSide();toast("Salida registrada");screenHoy()};
+}
+const NOTE_TAGS={campo:["Campo","var(--lenga)"],operadores:["Operadores","var(--calafate)"],anglermap:["Para AnglerMap","var(--rio)"]};
+let notaFiltro="";
+function notasSide(){
+ const c=current;c.notas=c.notas||[];
+ const ns=c.notas.filter(n=>!notaFiltro||n.tag===notaFiltro);
+ const pedidos=c.notas.filter(n=>n.tag==="anglermap");
+ side(`<h2>Libreta de notas</h2><p>Lo que pasa en el campo, avisos a operadores e ideas o pedidos para AnglerMap.</p>
+  <textarea id="nt" rows="3" placeholder="Escribe una nota…" maxlength="400"></textarea>
+  <div class="seg" id="ntg">${Object.entries(NOTE_TAGS).map(([k,[l]],i)=>`<button type="button" data-k="${k}" class="${i===0?"on":""}">${l}</button>`).join("")}</div>
+  <select id="nsec"><option value="">Sin sector</option>${c.tramos.map(t=>`<option value="${esc(t.nombre)}">${esc(secName(t.nombre))}</option>`).join("")}</select>
+  <button class="primary" id="nad">Guardar nota</button>
+  <div class="chips" style="margin:16px 0 6px"><button class="chip ${!notaFiltro?"on":""}" data-f="">Todas · ${c.notas.length}</button>${Object.entries(NOTE_TAGS).map(([k,[l,col]])=>`<button class="chip ${notaFiltro===k?"on":""}" data-f="${k}"><i style="background:${col}"></i>${l} · ${c.notas.filter(n=>n.tag===k).length}</button>`).join("")}</div>
+  ${ns.map(n=>`<div class="note"><div class="nh"><span style="color:${(NOTE_TAGS[n.tag]||NOTE_TAGS.campo)[1]}">${(NOTE_TAGS[n.tag]||NOTE_TAGS.campo)[0]}</span>${n.sector?` · ${esc(secName(n.sector))}`:""}<small>${ago(n.t)}</small></div><div>${esc(n.texto)}</div>${EQUIPO?`<button class="nx" data-del="${n.id}">Borrar</button>`:""}</div>`).join("")||"<p>Sin notas todavía.</p>"}
+  ${pedidos.length?`<button class="secondary" style="width:100%;margin-top:12px" id="nsend">Enviar ${pedidos.length} pedido${pedidos.length>1?"s":""} a AnglerMap</button><div class="src">Con tus pedidos ajustamos la app a tu campo.</div>`:""}
+  ${c.ejemplo?'<div class="src">Notas de ejemplo.</div>':""}`);
+ let tag="campo";
+ $side.querySelectorAll("#ntg button").forEach(b=>b.onclick=()=>{tag=b.dataset.k;$side.querySelectorAll("#ntg button").forEach(x=>x.classList.toggle("on",x===b))});
+ document.getElementById("nad").onclick=()=>{const t=document.getElementById("nt").value.trim();if(!t){toast("Escribe la nota");return}c.notas.unshift({id:uid(),t:Date.now(),tag,sector:document.getElementById("nsec").value,texto:t});touch();toast("Nota guardada");notasSide()};
+ $side.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{notaFiltro=b.dataset.f;notasSide()});
+ $side.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{c.notas=c.notas.filter(n=>n.id!==b.dataset.del);touch();notasSide()});
+ const sd=document.getElementById("nsend");if(sd)sd.onclick=async()=>{const msg="Pedidos de "+c.nombre+" para AnglerMap:\n"+pedidos.map(n=>"- "+n.texto).join("\n");try{await navigator.clipboard.writeText(msg);toast("Pedidos copiados: pégalos en WhatsApp o correo a AnglerMap")}catch(e){prompt("Copia los pedidos:",msg)}};
 }
 function screenEditor(){
  mode=null;draft=[];draftLayer.clearLayers();topCampo();
@@ -680,9 +739,10 @@ function screenCampoTab(){
   ${it("c-rg","Reglas y contacto",current.reglas?esc(current.reglas.split("\n")[0])+"…":"Aún sin reglas")}
   ${it("c-cp","Capas del mapa","Predios, ríos, caminos públicos, caudal, clima")}
   ${it("c-dt","Nombre del campo","Cambiar nombre o borrar el campo")}
-  ${it("c-lg","Registro de ingresos","Quién entró, a qué sector y a qué hora")}
+  ${it("c-nt","Libreta de notas",(current.notas||[]).length+" notas · campo, operadores y pedidos a AnglerMap")}
+  ${it("c-lg","Registro de ingresos","Quién entró, a qué sector, a qué hora y cuántos peces")}
   ${EQUIPO?it("c-mc","Mis campos","Ver todos los campos y respaldos"):""}`);
- document.getElementById("c-sh").onclick=screenShare;document.getElementById("c-lg").onclick=registroSide;document.getElementById("c-op").onclick=operadoresSide;document.getElementById("c-rg").onclick=screenReglas;
+ document.getElementById("c-sh").onclick=screenShare;document.getElementById("c-lg").onclick=registroSide;document.getElementById("c-nt").onclick=()=>notasSide();document.getElementById("c-op").onclick=operadoresSide;document.getElementById("c-rg").onclick=screenReglas;
  document.getElementById("c-cp").onclick=screenCapas;document.getElementById("c-dt").onclick=screenCampo;const mc=document.getElementById("c-mc");if(mc)mc.onclick=screenCampos;
 }
 
@@ -816,8 +876,8 @@ function screenReservas(){
   <button class="secondary" style="width:100%;margin-top:12px" id="nr">Anotar reserva recibida por teléfono</button>`);
  $bottom.querySelectorAll("[data-ag]").forEach(td=>td.onclick=()=>{const [ti,f]=td.dataset.ag.split("|");newReserva(current.tramos[+ti].nombre,null,f)});
  $bottom.querySelectorAll("[data-as]").forEach(sl=>sl.onchange=()=>{const r=current.reservas[+sl.dataset.as];if(r.pedido===undefined)r.pedido=r.sector;r.sector=sl.value;touch();toast("Asignado a "+secName(r.sector));screenReservas()});
- $bottom.querySelectorAll("[data-ok]").forEach(b=>b.onclick=()=>{current.reservas[+b.dataset.ok].estado="confirmada";touch();toast("Reserva confirmada");screenReservas()});
- $bottom.querySelectorAll("[data-no]").forEach(b=>b.onclick=()=>{current.reservas[+b.dataset.no].estado="rechazada";touch();screenReservas()});
+ $bottom.querySelectorAll("[data-ok]").forEach(b=>b.onclick=()=>{current.reservas[+b.dataset.ok].estado="confirmada";current.reservas[+b.dataset.ok].resp=Date.now();touch();toast("Reserva confirmada");screenReservas()});
+ $bottom.querySelectorAll("[data-no]").forEach(b=>b.onclick=()=>{current.reservas[+b.dataset.no].estado="rechazada";current.reservas[+b.dataset.no].resp=Date.now();touch();screenReservas()});
  document.getElementById("nr").onclick=()=>newReserva();
 }
 function newReserva(pre,quien,fecha){
@@ -834,7 +894,7 @@ function newReserva(pre,quien,fecha){
  document.getElementById("rf").type="date";
  document.getElementById("cx").onclick=screenReservas;
  document.getElementById("ok").onclick=()=>{
-  const r={fecha:document.getElementById("rf").value,sector:document.getElementById("rs").value,pescadores:+document.getElementById("rp").textContent,quien:document.getElementById("rq").value.trim()||"Sin nombre",operador:(current.operadores||[]).some(o=>o.nombre===document.getElementById("rq").value.trim())?document.getElementById("rq").value.trim():undefined,estado:"confirmada",nota:"Registrada por teléfono"};
+  const r={fecha:document.getElementById("rf").value,sector:document.getElementById("rs").value,pescadores:+document.getElementById("rp").textContent,quien:document.getElementById("rq").value.trim()||"Sin nombre",operador:(current.operadores||[]).some(o=>o.nombre===document.getElementById("rq").value.trim())?document.getElementById("rq").value.trim():undefined,estado:"confirmada",nota:"Registrada por teléfono",creada:Date.now(),resp:Date.now()};
   const t=current.tramos.find(x=>x.nombre===r.sector);if(!r.fecha){toast("Falta la fecha");return}
   if(r.pescadores>(+t.cupo||0)-usados(r.fecha,r.sector)){toast("No hay cupo en ese sector para esa fecha");return}
   current.reservas.push(r);touch();toast("Reserva registrada");screenReservas()};
@@ -999,6 +1059,7 @@ function pedirCupo(ti,f){
   <label class="lbl">Sector</label><select id="ps"></select>
   <label class="lbl">Pescadores</label><input id="pn" type="number" min="1" value="2">
   <label class="lbl">Nota (opcional)</label><input type="text" id="pt" placeholder="Ej: llegamos 9:00, 1 guía">
+  ${c.reglas?`<details style="margin:0 0 10px"><summary style="cursor:pointer;font-weight:600">Reglas del campo</summary><div class="rules">${esc(c.reglas)}</div></details><label style="display:flex;gap:8px;align-items:flex-start;margin:0 0 12px;font-size:14px"><input type="checkbox" id="pacc" style="width:auto;margin-top:3px">Leí y acepto las reglas del campo</label>`:""}
   <button class="primary" id="pgo">Preparar mensaje</button><div id="pout"></div>`);
  const $=id=>document.getElementById(id);
  const fillS=()=>{const fe=$("pf").value;$("ps").innerHTML=c.tramos.map((t,i)=>{const l=lib(i,fe),off=t.abierto===false||l<=0;return `<option value="${i}" ${off?"disabled":""} ${i===ti&&!off?"selected":""}>${esc(secName(t.nombre,c))} · ${t.abierto===false?"cerrado":l>0?l+" libres":"lleno"}</option>`}).join("")};
@@ -1006,9 +1067,10 @@ function pedirCupo(ti,f){
  if($("pq"))$("pq").onchange=()=>$("pqo").classList.toggle("hidden",$("pq").value!=="");
  $("pgo").onclick=()=>{
   const who=($("pq")&&$("pq").value)||$("pqo").value.trim();if(!who){toast("Escribe tu nombre o empresa");return}
+  if($("pacc")&&!$("pacc").checked){toast("Debes aceptar las reglas del campo");return}
   const i=+$("ps").value,n=Math.max(1,+$("pn").value||1),l=lib(i,$("pf").value);
   if(n>l){toast("Ese sector tiene "+l+" cupos libres ese día");return}
-  const msg=`Hola, soy ${who}. Pido cupo en ${c.nombre}: ${secName(c.tramos[i].nombre,c)}, ${fday($("pf").value)}, ${n} pescador${n>1?"es":""}.${$("pt").value.trim()?" "+$("pt").value.trim():""} (Solicitud desde AnglerMap)`;
+  const msg=`Hola, soy ${who}. Pido cupo en ${c.nombre}: ${secName(c.tramos[i].nombre,c)}, ${fday($("pf").value)}, ${n} pescador${n>1?"es":""}.${$("pt").value.trim()?" "+$("pt").value.trim():""} Acepto las reglas del campo. (Solicitud desde AnglerMap)`;
   const ph=(c.contacto||"").replace(/[^\d+]/g,"").replace(/^\+/,"");
   $("pout").innerHTML=`<div class="rules" style="margin-top:10px">${esc(msg)}</div>${ph.length>=8?`<a class="primary" style="display:block;text-align:center;text-decoration:none" target="_blank" href="https://wa.me/${ph}?text=${encodeURIComponent(msg)}">Enviar por WhatsApp</a>`:`<button class="primary" id="pcp">Copiar mensaje</button><p style="font-size:12px">Este campo aún no tiene teléfono cargado: copia el mensaje y envíalo a ${esc(c.contacto||"la administración")}.</p>`}`;
   const cp=$("pcp");if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(msg);toast("Mensaje copiado")}catch(e){prompt("Copia el mensaje:",msg)}};
