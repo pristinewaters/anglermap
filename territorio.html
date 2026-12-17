@@ -287,7 +287,7 @@ function screenHome(){
  document.getElementById("mc").onclick=screenCampos;document.getElementById("op").onclick=openPilot;
 }
 const PILOT={nombre:"Osiana",id:"ID_05813",rol:"5111-015"};
-const DEMO_V=2;
+const DEMO_V=3;
 async function seedPilot(){
  if(!sagLoaded){try{const d=await(await fetch("data/sag/laguna_blanca_reference.geojson")).json();sagFeatures=d.features||[];sagLoaded=true}catch(e){}}
  const f=sagFeatures.find(x=>x.properties.angler_id===PILOT.id);
@@ -295,6 +295,7 @@ async function seedPilot(){
  if(f)c.predios.push({id:PILOT.id,rol:PILOT.rol,ha:f.properties.ha_sag||0,coords:predioCoords(f)});
  try{const d=await(await fetch("data/demo/osiana.json")).json();
   c.ejemplo=true;c.demoV=DEMO_V;c.accesos=d.accesos.map(a=>Object.assign({id:uid()},a));c.tramos=d.tramos.map(t=>Object.assign({id:uid()},t));
+  (d.predios_extra||[]).forEach(id=>{const g=sagFeatures.find(x=>x.properties.angler_id===id);if(g&&!c.predios.some(p=>p.id===id))c.predios.push({id,rol:g.properties.rol,ha:g.properties.ha_sag||0,coords:predioCoords(g)})});
   c.caminos=d.caminos.map(k=>Object.assign({id:uid(),fecha:Date.now()-864e5*3},k));c.reglas=d.reglas;c.contacto=d.contacto;c.reservas=d.reservas;}catch(e){}
  db.campos.push(c);save();openCampo(c.id);
 }
