@@ -1,0 +1,1840 @@
+{
+ "nombre": "Osiana",
+ "ejemplo": true,
+ "accesos": [
+  {
+   "tipo": "publico",
+   "nombre": "Puente Río del Medio · Ruta Y-450",
+   "nota": "Acceso público al río por la faja de la ruta Y-450 (ripio). Real: cruce según cartografía MOP y DGA; acceso informado por Javier. Desde aquí cualquiera puede llegar al río sin pasar por la estancia. Lo que ofrece Osiana son los sectores interiores, caminos, estacionamiento y control de cupos.",
+   "lat": -52.31055,
+   "lng": -71.57564
+  },
+  {
+   "tipo": "porton",
+   "nombre": "Portón principal",
+   "nota": "Entrada desde la Y-450. Candado con clave: pedir al administrador el día anterior. Cerrar siempre.",
+   "lat": -52.33597,
+   "lng": -71.53095
+  },
+  {
+   "tipo": "casa",
+   "nombre": "Casco de la estancia",
+   "nota": "Registro de entrada y salida. Avisar al llegar.",
+   "lat": -52.31095,
+   "lng": -71.59455
+  },
+  {
+   "tipo": "estacionamiento",
+   "nombre": "Estacionamiento La Junta",
+   "nota": "Máximo 2 vehículos.",
+   "lat": -52.28112,
+   "lng": -71.54872
+  },
+  {
+   "tipo": "estacionamiento",
+   "nombre": "Estacionamiento Las Vegas",
+   "nota": "Máximo 2 vehículos.",
+   "lat": -52.29408,
+   "lng": -71.56945
+  },
+  {
+   "tipo": "estacionamiento",
+   "nombre": "Estacionamiento El Cajón",
+   "nota": "Máximo 2 vehículos.",
+   "lat": -52.31022,
+   "lng": -71.57681
+  },
+  {
+   "tipo": "porton",
+   "nombre": "Portón interior",
+   "nota": "Límite entre los dos predios de la estancia. Sin candado, pero dejar cerrado: hay animales.",
+   "lat": -52.30713,
+   "lng": -71.59837
+  },
+  {
+   "tipo": "estacionamiento",
+   "nombre": "Estacionamiento El Casco",
+   "nota": "Máximo 2 vehículos.",
+   "lat": -52.31915,
+   "lng": -71.58526
+  },
+  {
+   "tipo": "estacionamiento",
+   "nombre": "Estacionamiento Recodo Largo",
+   "nota": "Máximo 3 vehículos.",
+   "lat": -52.33149,
+   "lng": -71.60843
+  },
+  {
+   "tipo": "estacionamiento",
+   "nombre": "Estacionamiento Los Pozones",
+   "nota": "Máximo 2 vehículos.",
+   "lat": -52.3401,
+   "lng": -71.62683
+  },
+  {
+   "tipo": "estacionamiento",
+   "nombre": "Estacionamiento Cabecera",
+   "nota": "Máximo 1 vehículo. Desde aquí, 40 min a pie.",
+   "lat": -52.34648,
+   "lng": -71.65526
+  },
+  {
+   "tipo": "estacionamiento",
+   "nombre": "Estacionamiento Vegas Malas Norte",
+   "nota": "Máximo 2 vehículos.",
+   "lat": -52.28594,
+   "lng": -71.63024
+  },
+  {
+   "tipo": "estacionamiento",
+   "nombre": "Estacionamiento Vegas Malas Sur",
+   "nota": "Máximo 2 vehículos.",
+   "lat": -52.30142,
+   "lng": -71.65047
+  },
+  {
+   "tipo": "punto",
+   "nombre": "Vado del Medio",
+   "nota": "Cruce a pie solo con caudal bajo. Revisar la estación DGA antes de cruzar.",
+   "lat": -52.3363,
+   "lng": -71.60864
+  },
+  {
+   "tipo": "casa",
+   "nombre": "Puesto Vegas Malas",
+   "nota": "Puestero en temporada. Avisar al pasar. Hay agua potable.",
+   "lat": -52.29482,
+   "lng": -71.61417
+  }
+ ],
+ "tramos": [
+  {
+   "nombre": "Sector La Junta",
+   "coords": [
+    [
+     -52.27752,
+     -71.54521
+    ],
+    [
+     -52.27778,
+     -71.54506
+    ],
+    [
+     -52.2785,
+     -71.5456
+    ],
+    [
+     -52.27888,
+     -71.54741
+    ],
+    [
+     -52.28086,
+     -71.54705
+    ],
+    [
+     -52.28305,
+     -71.55493
+    ],
+    [
+     -52.28576,
+     -71.55989
+    ],
+    [
+     -52.28661,
+     -71.56181
+    ],
+    [
+     -52.28736,
+     -71.56127
+    ],
+    [
+     -52.28845,
+     -71.56197
+    ],
+    [
+     -52.28848,
+     -71.56226
+    ]
+   ],
+   "nota": "Pozones profundos bajo el puente viejo. Vadeo fácil en verano. Truchas marrones grandes al atardecer.",
+   "cupo": 3,
+   "abierto": true,
+   "tarifa": 45000
+  },
+  {
+   "nombre": "Sector Las Vegas",
+   "coords": [
+    [
+     -52.29087,
+     -71.56424
+    ],
+    [
+     -52.29213,
+     -71.56508
+    ],
+    [
+     -52.29471,
+     -71.57014
+    ],
+    [
+     -52.29551,
+     -71.57024
+    ],
+    [
+     -52.29702,
+     -71.56887
+    ],
+    [
+     -52.29825,
+     -71.57143
+    ],
+    [
+     -52.30021,
+     -71.57212
+    ],
+    [
+     -52.30173,
+     -71.57506
+    ],
+    [
+     -52.3028,
+     -71.57491
+    ],
+    [
+     -52.30379,
+     -71.57887
+    ],
+    [
+     -52.30385,
+     -71.57882
+    ]
+   ],
+   "nota": "Meandros con orillas socavadas. Ideal para seca y terrestres en enero y febrero.",
+   "cupo": 2,
+   "abierto": true,
+   "tarifa": 40000
+  },
+  {
+   "nombre": "Sector El Cajón",
+   "coords": [
+    [
+     -52.30635,
+     -71.57716
+    ],
+    [
+     -52.30665,
+     -71.57727
+    ],
+    [
+     -52.30712,
+     -71.57629
+    ],
+    [
+     -52.3079,
+     -71.57655
+    ],
+    [
+     -52.30911,
+     -71.57403
+    ],
+    [
+     -52.31066,
+     -71.57576
+    ],
+    [
+     -52.31253,
+     -71.57481
+    ],
+    [
+     -52.31384,
+     -71.57606
+    ],
+    [
+     -52.31526,
+     -71.57785
+    ],
+    [
+     -52.31604,
+     -71.58362
+    ],
+    [
+     -52.31683,
+     -71.58376
+    ],
+    [
+     -52.31837,
+     -71.58274
+    ],
+    [
+     -52.31967,
+     -71.58349
+    ]
+   ],
+   "nota": "Cerrado por parición hasta el 15 de enero. Acceso solo a pie desde el estacionamiento sur.",
+   "cupo": 2,
+   "abierto": false,
+   "tarifa": 40000
+  },
+  {
+   "nombre": "Sector El Casco",
+   "coords": [
+    [
+     -52.32587,
+     -71.5943
+    ],
+    [
+     -52.3257,
+     -71.59425
+    ],
+    [
+     -52.32517,
+     -71.59256
+    ],
+    [
+     -52.32434,
+     -71.59205
+    ],
+    [
+     -52.32308,
+     -71.59244
+    ],
+    [
+     -52.32227,
+     -71.591
+    ],
+    [
+     -52.32109,
+     -71.59038
+    ],
+    [
+     -52.32041,
+     -71.58451
+    ],
+    [
+     -52.32033,
+     -71.58387
+    ],
+    [
+     -52.31967,
+     -71.58349
+    ],
+    [
+     -52.31837,
+     -71.58274
+    ],
+    [
+     -52.31683,
+     -71.58376
+    ],
+    [
+     -52.31604,
+     -71.58362
+    ],
+    [
+     -52.31526,
+     -71.57785
+    ],
+    [
+     -52.31384,
+     -71.57606
+    ]
+   ],
+   "nota": "A 1 km del casco. Corrientes suaves y vadeo fácil: bueno para principiantes y para la tarde sin mover el vehículo.",
+   "cupo": 2,
+   "abierto": true,
+   "tarifa": 35000
+  },
+  {
+   "nombre": "Sector Recodo Largo",
+   "coords": [
+    [
+     -52.34154,
+     -71.61053
+    ],
+    [
+     -52.34127,
+     -71.61036
+    ],
+    [
+     -52.34005,
+     -71.61213
+    ],
+    [
+     -52.33926,
+     -71.61199
+    ],
+    [
+     -52.33763,
+     -71.60903
+    ],
+    [
+     -52.33682,
+     -71.60945
+    ],
+    [
+     -52.3354,
+     -71.60724
+    ],
+    [
+     -52.33439,
+     -71.60201
+    ],
+    [
+     -52.33283,
+     -71.6009
+    ],
+    [
+     -52.33134,
+     -71.60183
+    ],
+    [
+     -52.32859,
+     -71.59797
+    ],
+    [
+     -52.32804,
+     -71.5949
+    ],
+    [
+     -52.32587,
+     -71.5943
+    ]
+   ],
+   "nota": "Curvas amplias con orillas de pasto. Buen sector para ninfa y streamer en diciembre.",
+   "cupo": 3,
+   "abierto": true,
+   "tarifa": 45000
+  },
+  {
+   "nombre": "Sector Los Pozones",
+   "coords": [
+    [
+     -52.35004,
+     -71.63507
+    ],
+    [
+     -52.34835,
+     -71.63447
+    ],
+    [
+     -52.34763,
+     -71.63129
+    ],
+    [
+     -52.34625,
+     -71.62954
+    ],
+    [
+     -52.34602,
+     -71.62731
+    ],
+    [
+     -52.3469,
+     -71.62588
+    ],
+    [
+     -52.3453,
+     -71.62403
+    ],
+    [
+     -52.3464,
+     -71.62013
+    ],
+    [
+     -52.34562,
+     -71.6198
+    ],
+    [
+     -52.34441,
+     -71.62066
+    ],
+    [
+     -52.3433,
+     -71.61967
+    ],
+    [
+     -52.34239,
+     -71.61107
+    ],
+    [
+     -52.34154,
+     -71.61053
+    ]
+   ],
+   "nota": "Pozones profundos al pie de barrancos. Sin señal de celular: avisar en el casco la hora de regreso.",
+   "cupo": 2,
+   "abierto": true,
+   "tarifa": 55000
+  },
+  {
+   "nombre": "Sector Cabecera",
+   "coords": [
+    [
+     -52.35364,
+     -71.67181
+    ],
+    [
+     -52.35302,
+     -71.66972
+    ],
+    [
+     -52.35319,
+     -71.66437
+    ],
+    [
+     -52.35242,
+     -71.65592
+    ],
+    [
+     -52.35182,
+     -71.65496
+    ],
+    [
+     -52.34985,
+     -71.65438
+    ],
+    [
+     -52.34888,
+     -71.65229
+    ],
+    [
+     -52.34934,
+     -71.64839
+    ],
+    [
+     -52.3488,
+     -71.64457
+    ],
+    [
+     -52.34975,
+     -71.64241
+    ],
+    [
+     -52.34841,
+     -71.63937
+    ],
+    [
+     -52.35028,
+     -71.63662
+    ],
+    [
+     -52.35004,
+     -71.63507
+    ]
+   ],
+   "nota": "Río más angosto y aguas claras. Solo a pie desde el último estacionamiento (40 min). Máximo 1 pescador con guía.",
+   "cupo": 1,
+   "abierto": true,
+   "tarifa": 70000
+  },
+  {
+   "nombre": "Vegas Malas Norte",
+   "coords": [
+    [
+     -52.27728,
+     -71.6321
+    ],
+    [
+     -52.27784,
+     -71.63224
+    ],
+    [
+     -52.28204,
+     -71.6315
+    ],
+    [
+     -52.29114,
+     -71.63559
+    ]
+   ],
+   "nota": "Río Vegas Malas. Cerrado por veranada del ganado hasta el 1 de febrero.",
+   "cupo": 1,
+   "abierto": false,
+   "tarifa": 30000
+  },
+  {
+   "nombre": "Vegas Malas Sur",
+   "coords": [
+    [
+     -52.29114,
+     -71.63559
+    ],
+    [
+     -52.29405,
+     -71.63869
+    ],
+    [
+     -52.29777,
+     -71.64614
+    ],
+    [
+     -52.29923,
+     -71.65394
+    ],
+    [
+     -52.29953,
+     -71.6596
+    ],
+    [
+     -52.29838,
+     -71.66755
+    ],
+    [
+     -52.29918,
+     -71.67266
+    ]
+   ],
+   "nota": "Río Vegas Malas. Agua chica, ideal para seca con caña liviana. Viento fuerte después de mediodía.",
+   "cupo": 2,
+   "abierto": true,
+   "tarifa": 30000
+  }
+ ],
+ "caminos": [
+  {
+   "nombre": "Camino de ingreso a la estancia",
+   "coords": [
+    [
+     -52.33597,
+     -71.53095
+    ],
+    [
+     -52.33597,
+     -71.5313
+    ],
+    [
+     -52.32338,
+     -71.54949
+    ],
+    [
+     -52.31918,
+     -71.56185
+    ],
+    [
+     -52.31373,
+     -71.56666
+    ],
+    [
+     -52.31163,
+     -71.57318
+    ],
+    [
+     -52.3047,
+     -71.58245
+    ],
+    [
+     -52.30386,
+     -71.58297
+    ],
+    [
+     -52.30402,
+     -71.5852
+    ],
+    [
+     -52.30439,
+     -71.59052
+    ],
+    [
+     -52.30864,
+     -71.59472
+    ],
+    [
+     -52.31032,
+     -71.59434
+    ],
+    [
+     -52.31095,
+     -71.59455
+    ]
+   ],
+   "estado": "bueno",
+   "nota": "Desde el portón en la Y-450 hasta el casco. Ripio compactado."
+  },
+  {
+   "nombre": "Huella a La Junta",
+   "coords": [
+    [
+     -52.31095,
+     -71.59455
+    ],
+    [
+     -52.30631,
+     -71.59032
+    ],
+    [
+     -52.30143,
+     -71.58625
+    ],
+    [
+     -52.29783,
+     -71.58134
+    ],
+    [
+     -52.29348,
+     -71.57692
+    ],
+    [
+     -52.29047,
+     -71.57163
+    ],
+    [
+     -52.2875,
+     -71.56632
+    ],
+    [
+     -52.28547,
+     -71.56039
+    ],
+    [
+     -52.28312,
+     -71.55467
+    ],
+    [
+     -52.28112,
+     -71.54872
+    ]
+   ],
+   "estado": "bueno",
+   "nota": "Ripio en buen estado."
+  },
+  {
+   "nombre": "Camino de Las Vegas",
+   "coords": [
+    [
+     -52.31095,
+     -71.59455
+    ],
+    [
+     -52.30962,
+     -71.5914
+    ],
+    [
+     -52.30836,
+     -71.58819
+    ],
+    [
+     -52.30684,
+     -71.58517
+    ],
+    [
+     -52.30503,
+     -71.58234
+    ],
+    [
+     -52.3032,
+     -71.57952
+    ],
+    [
+     -52.30113,
+     -71.57686
+    ],
+    [
+     -52.29877,
+     -71.5744
+    ],
+    [
+     -52.29676,
+     -71.5717
+    ],
+    [
+     -52.29408,
+     -71.56945
+    ]
+   ],
+   "estado": "regular",
+   "nota": "Barro en los primeros 2 km después de lluvia."
+  },
+  {
+   "nombre": "Huella al Cajón",
+   "coords": [
+    [
+     -52.31095,
+     -71.59455
+    ],
+    [
+     -52.31121,
+     -71.59256
+    ],
+    [
+     -52.3114,
+     -71.59058
+    ],
+    [
+     -52.31172,
+     -71.58859
+    ],
+    [
+     -52.31168,
+     -71.58662
+    ],
+    [
+     -52.31174,
+     -71.58465
+    ],
+    [
+     -52.31151,
+     -71.58268
+    ],
+    [
+     -52.31116,
+     -71.58072
+    ],
+    [
+     -52.31085,
+     -71.57876
+    ],
+    [
+     -52.31022,
+     -71.57681
+    ]
+   ],
+   "estado": "x4",
+   "nota": "Cruce de estero; solo camionetas 4x4."
+  },
+  {
+   "nombre": "Huella al Sector El Casco",
+   "coords": [
+    [
+     -52.31095,
+     -71.59455
+    ],
+    [
+     -52.31175,
+     -71.59325
+    ],
+    [
+     -52.31257,
+     -71.59202
+    ],
+    [
+     -52.31343,
+     -71.59086
+    ],
+    [
+     -52.31431,
+     -71.58976
+    ],
+    [
+     -52.31522,
+     -71.58873
+    ],
+    [
+     -52.31616,
+     -71.58776
+    ],
+    [
+     -52.31713,
+     -71.58686
+    ],
+    [
+     -52.31812,
+     -71.58603
+    ],
+    [
+     -52.31915,
+     -71.58526
+    ]
+   ],
+   "estado": "bueno",
+   "nota": "Huella corta, 1 km. Apta para cualquier vehículo."
+  },
+  {
+   "nombre": "Camino del valle sur",
+   "coords": [
+    [
+     -52.31095,
+     -71.59455
+    ],
+    [
+     -52.31259,
+     -71.59474
+    ],
+    [
+     -52.31421,
+     -71.59504
+    ],
+    [
+     -52.31582,
+     -71.59546
+    ],
+    [
+     -52.31741,
+     -71.59599
+    ],
+    [
+     -52.31898,
+     -71.59664
+    ],
+    [
+     -52.32053,
+     -71.5974
+    ],
+    [
+     -52.32207,
+     -71.59828
+    ],
+    [
+     -52.32359,
+     -71.59927
+    ],
+    [
+     -52.32509,
+     -71.60037
+    ],
+    [
+     -52.32531,
+     -71.60065
+    ],
+    [
+     -52.32575,
+     -71.60121
+    ],
+    [
+     -52.32642,
+     -71.60204
+    ],
+    [
+     -52.32731,
+     -71.60316
+    ],
+    [
+     -52.32842,
+     -71.60456
+    ],
+    [
+     -52.32975,
+     -71.60623
+    ],
+    [
+     -52.3313,
+     -71.60819
+    ],
+    [
+     -52.33308,
+     -71.61042
+    ],
+    [
+     -52.3348,
+     -71.61326
+    ],
+    [
+     -52.33648,
+     -71.61669
+    ],
+    [
+     -52.3381,
+     -71.62073
+    ],
+    [
+     -52.33967,
+     -71.62536
+    ],
+    [
+     -52.34119,
+     -71.6306
+    ],
+    [
+     -52.34266,
+     -71.63643
+    ],
+    [
+     -52.34408,
+     -71.64287
+    ],
+    [
+     -52.34545,
+     -71.64991
+    ],
+    [
+     -52.34664,
+     -71.65606
+    ],
+    [
+     -52.34767,
+     -71.66134
+    ],
+    [
+     -52.34852,
+     -71.66574
+    ],
+    [
+     -52.3492,
+     -71.66926
+    ],
+    [
+     -52.34954,
+     -71.67099
+    ]
+   ],
+   "estado": "regular",
+   "nota": "Ripio hasta Recodo Largo; después huella de tierra con barro después de lluvia."
+  },
+  {
+   "nombre": "Camino a Vegas Malas",
+   "coords": [
+    [
+     -52.31095,
+     -71.59455
+    ],
+    [
+     -52.30774,
+     -71.59771
+    ],
+    [
+     -52.30464,
+     -71.60107
+    ],
+    [
+     -52.30164,
+     -71.60463
+    ],
+    [
+     -52.29876,
+     -71.60839
+    ],
+    [
+     -52.29598,
+     -71.61236
+    ],
+    [
+     -52.29331,
+     -71.61653
+    ],
+    [
+     -52.29075,
+     -71.6209
+    ],
+    [
+     -52.28829,
+     -71.62547
+    ],
+    [
+     -52.28594,
+     -71.63024
+    ],
+    [
+     -52.28608,
+     -71.6303
+    ],
+    [
+     -52.28844,
+     -71.63138
+    ],
+    [
+     -52.2906,
+     -71.63259
+    ],
+    [
+     -52.29255,
+     -71.63393
+    ],
+    [
+     -52.2943,
+     -71.6354
+    ],
+    [
+     -52.29585,
+     -71.63701
+    ],
+    [
+     -52.29719,
+     -71.63875
+    ],
+    [
+     -52.29832,
+     -71.64063
+    ],
+    [
+     -52.29925,
+     -71.64264
+    ],
+    [
+     -52.29998,
+     -71.64479
+    ],
+    [
+     -52.30061,
+     -71.64696
+    ],
+    [
+     -52.30116,
+     -71.64916
+    ],
+    [
+     -52.30161,
+     -71.65139
+    ],
+    [
+     -52.30197,
+     -71.65365
+    ],
+    [
+     -52.30224,
+     -71.65593
+    ],
+    [
+     -52.30242,
+     -71.65825
+    ],
+    [
+     -52.30251,
+     -71.66059
+    ],
+    [
+     -52.30251,
+     -71.66296
+    ],
+    [
+     -52.30251,
+     -71.66503
+    ],
+    [
+     -52.30251,
+     -71.66681
+    ],
+    [
+     -52.30251,
+     -71.66829
+    ],
+    [
+     -52.30251,
+     -71.66948
+    ],
+    [
+     -52.30251,
+     -71.67037
+    ],
+    [
+     -52.30251,
+     -71.67096
+    ],
+    [
+     -52.30251,
+     -71.67126
+    ]
+   ],
+   "estado": "x4",
+   "nota": "Pasa por el portón interior. Tramos de turba blanda: solo 4x4."
+  }
+ ],
+ "reglas": "Solo con reserva confirmada\nCaptura y suelta, anzuelo sin rebaba\nHorario: 7:00 a 21:00\nCerrar todos los portones\nNo hacer fuego\nRegistrar entrada y salida en el casco",
+ "contacto": "Administración Osiana · [teléfono por confirmar]",
+ "reservas": [
+  {
+   "d": 0,
+   "sector": "Sector La Junta",
+   "pescadores": 2,
+   "quien": "Pristine Waters (2 clientes)",
+   "estado": "confirmada",
+   "llegada": "07:40",
+   "nota": "Con guía.",
+   "operador": "Pristine Waters"
+  },
+  {
+   "d": 0,
+   "sector": "Sector Las Vegas",
+   "pescadores": 1,
+   "quien": "Rodrigo M.",
+   "estado": "confirmada",
+   "llegada": "08:15",
+   "nota": ""
+  },
+  {
+   "d": 0,
+   "sector": "Sector Recodo Largo",
+   "pescadores": 2,
+   "quien": "Club de pesca local",
+   "estado": "confirmada",
+   "llegada": "09:05",
+   "nota": ""
+  },
+  {
+   "d": 0,
+   "sector": "Sector El Casco",
+   "pescadores": 1,
+   "quien": "Guía local (1 cliente)",
+   "estado": "confirmada",
+   "hora": "15:00",
+   "nota": "Medio día, en la tarde."
+  },
+  {
+   "d": 0,
+   "sector": "Vegas Malas Sur",
+   "pescadores": 1,
+   "quien": "Ana L.",
+   "estado": "confirmada",
+   "hora": "11:30",
+   "nota": ""
+  },
+  {
+   "d": 1,
+   "sector": "Sector La Junta",
+   "pescadores": 2,
+   "quien": "Natales Fly Fishing (2 clientes)",
+   "estado": "pendiente",
+   "nota": "Cliente extranjero, con guía.",
+   "operador": "Natales Fly Fishing",
+   "m": 35
+  },
+  {
+   "d": 2,
+   "sector": "Sector Los Pozones",
+   "pescadores": 2,
+   "quien": "Felipe y Tomás S.",
+   "estado": "pendiente",
+   "nota": "Primera vez en el campo.",
+   "m": 180
+  },
+  {
+   "d": 3,
+   "sector": "Sector Cabecera",
+   "pescadores": 2,
+   "quien": "Grupo de 2 pescadores",
+   "estado": "pendiente",
+   "nota": "Piden ir sin guía.",
+   "m": 420
+  },
+  {
+   "d": 2,
+   "sector": "",
+   "pescadores": 2,
+   "quien": "Natales Fly Fishing (2 clientes)",
+   "operador": "Natales Fly Fishing",
+   "estado": "pendiente",
+   "nota": "Sin preferencia de sector. Clientes con experiencia en río chico.",
+   "m": 180
+  },
+  {
+   "d": 4,
+   "sector": "Sector Recodo Largo",
+   "pescadores": 3,
+   "quien": "Greyfox Outdoors (3 clientes)",
+   "estado": "confirmada",
+   "nota": "",
+   "operador": "Greyfox Outdoors"
+  },
+  {
+   "d": 6,
+   "sector": "Sector El Cajón",
+   "pescadores": 2,
+   "quien": "Pedro A.",
+   "estado": "rechazada",
+   "nota": "Sector cerrado por parición."
+  },
+  {
+   "d": -31,
+   "sector": "Sector Los Pozones",
+   "pescadores": 1,
+   "quien": "Guía local",
+   "estado": "confirmada",
+   "llegada": "08:00",
+   "salida": "19:30",
+   "nota": "",
+   "peces": 2,
+   "informe": "Truchas marrones chicas, una grande en el pozón."
+  },
+  {
+   "d": -28,
+   "sector": "Sector Recodo Largo",
+   "pescadores": 1,
+   "quien": "Guía local",
+   "estado": "confirmada",
+   "llegada": "08:00",
+   "salida": "19:30",
+   "nota": "",
+   "peces": 1,
+   "informe": ""
+  },
+  {
+   "d": -28,
+   "sector": "Sector La Junta",
+   "pescadores": 3,
+   "quien": "Club de pesca local",
+   "estado": "confirmada",
+   "llegada": "08:00",
+   "salida": "19:30",
+   "nota": "",
+   "peces": 5,
+   "informe": "Agua algo turbia después de la lluvia."
+  },
+  {
+   "d": -26,
+   "sector": "Sector Cabecera",
+   "pescadores": 1,
+   "quien": "Carolina V.",
+   "estado": "confirmada",
+   "llegada": "08:00",
+   "salida": "19:30",
+   "nota": "",
+   "peces": 2,
+   "informe": "Mucho viento en la tarde."
+  },
+  {
+   "d": -24,
+   "sector": "Sector La Junta",
+   "pescadores": 2,
+   "quien": "Matías P.",
+   "estado": "confirmada",
+   "llegada": "08:00",
+   "salida": "19:30",
+   "nota": "",
+   "peces": 1,
+   "informe": "Mucho viento en la tarde."
+  },
+  {
+   "d": -23,
+   "sector": "Sector Las Vegas",
+   "pescadores": 1,
+   "quien": "Matías P.",
+   "estado": "confirmada",
+   "llegada": "08:00",
+   "salida": "19:30",
+   "nota": "",
+   "peces": 5,
+   "informe": "Buena eclosión a mediodía."
+  },
+  {
+   "d": -23,
+   "sector": "Sector Los Pozones",
+   "pescadores": 2,
+   "quien": "Magallanes Fly Fishing",
+   "estado": "confirmada",
+   "llegada": "08:00",
+   "salida": "19:30",
+   "nota": "",
+   "operador": "Magallanes Fly Fishing",
+   "peces": 3,
+   "informe": "Mucho viento en la tarde."
+  },
+  {
+   "d": -22,
+   "sector": "Sector El Casco",
+   "pescadores": 1,
+   "quien": "Pristine Waters",
+   "estado": "confirmada",
+   "llegada": "08:00",
+   "salida": "19:30",
+   "nota": "",
+   "operador": "Pristine Waters",
+   "peces": 2,
+   "informe": "Buena eclosión a mediodía."
+  },
+  {
+   "d": -20,
+   "sector": "Sector Recodo Largo",
+   "pescadores": 3,
+   "quien": "Natales Fly Fishing",
+   "estado": "confirmada",
+   "llegada": "08:00",
+   "salida": "19:30",
+   "nota": "",
+   "operador": "Natales Fly Fishing",
+   "peces": 4,
+   "informe": "Truchas marrones chicas, una grande en el pozón."
+  },
+  {
+   "d": -19,
+   "sector": "Sector El Casco",
+   "pescadores": 2,
+   "quien": "Rodrigo M.",
+   "estado": "confirmada",
+   "llegada": "08:00",
+   "salida": "19:30",
+   "nota": "",
+   "peces": 2,
+   "informe": "Mucho viento en la tarde."
+  },
+  {
+   "d": -18,
+   "sector": "Sector La Junta",
+   "pescadores": 2,
+   "quien": "Andrés y Luis",
+   "estado": "confirmada",
+   "llegada": "08:00",
+   "salida": "19:30",
+   "nota": "",
+   "peces": 3,
+   "informe": "Río claro, buen nivel."
+  },
+  {
+   "d": -14,
+   "sector": "Sector Las Vegas",
+   "pescadores": 2,
+   "quien": "Rodrigo M.",
+   "estado": "confirmada",
+   "llegada": "08:00",
+   "salida": "19:30",
+   "nota": "",
+   "peces": 0,
+   "informe": ""
+  },
+  {
+   "d": -14,
+   "sector": "Sector Recodo Largo",
+   "pescadores": 3,
+   "quien": "Club de pesca local",
+   "estado": "confirmada",
+   "llegada": "08:00",
+   "salida": "19:30",
+   "nota": "",
+   "peces": 3,
+   "informe": "Truchas marrones chicas, una grande en el pozón."
+  },
+  {
+   "d": -12,
+   "sector": "Sector El Casco",
+   "pescadores": 2,
+   "quien": "Andrés y Luis",
+   "estado": "confirmada",
+   "llegada": "08:00",
+   "salida": "19:30",
+   "nota": "",
+   "peces": 2,
+   "informe": "Río claro, buen nivel."
+  },
+  {
+   "d": -11,
+   "sector": "Sector La Junta",
+   "pescadores": 1,
+   "quien": "Matías P.",
+   "estado": "confirmada",
+   "llegada": "08:00",
+   "salida": "19:30",
+   "nota": "",
+   "peces": 3,
+   "informe": "Truchas marrones chicas, una grande en el pozón."
+  },
+  {
+   "d": -11,
+   "sector": "Sector Recodo Largo",
+   "pescadores": 1,
+   "quien": "Club de pesca local",
+   "estado": "confirmada",
+   "llegada": "08:00",
+   "salida": "19:30",
+   "nota": "",
+   "peces": 4,
+   "informe": "Mucho viento en la tarde."
+  },
+  {
+   "d": -9,
+   "sector": "Sector Recodo Largo",
+   "pescadores": 2,
+   "quien": "Rodrigo M.",
+   "estado": "confirmada",
+   "llegada": "08:00",
+   "salida": "19:30",
+   "nota": "",
+   "peces": 4,
+   "informe": ""
+  },
+  {
+   "d": -7,
+   "sector": "Sector La Junta",
+   "pescadores": 2,
+   "quien": "Matías P.",
+   "estado": "confirmada",
+   "llegada": "08:00",
+   "salida": "19:30",
+   "nota": "",
+   "peces": 5,
+   "informe": "Buena eclosión a mediodía."
+  },
+  {
+   "d": -7,
+   "sector": "Sector Las Vegas",
+   "pescadores": 2,
+   "quien": "Carolina V.",
+   "estado": "confirmada",
+   "llegada": "08:00",
+   "salida": "19:30",
+   "nota": "",
+   "peces": 2,
+   "informe": "Río claro, buen nivel."
+  },
+  {
+   "d": -4,
+   "sector": "Sector Las Vegas",
+   "pescadores": 1,
+   "quien": "Rodrigo M.",
+   "estado": "confirmada",
+   "llegada": "08:00",
+   "salida": "19:30",
+   "nota": "",
+   "peces": 2,
+   "informe": "Agua algo turbia después de la lluvia."
+  },
+  {
+   "d": -3,
+   "sector": "Sector Las Vegas",
+   "pescadores": 2,
+   "quien": "Club de pesca local",
+   "estado": "confirmada",
+   "llegada": "08:00",
+   "salida": "19:30",
+   "nota": "",
+   "peces": 3,
+   "informe": "Mucho viento en la tarde."
+  },
+  {
+   "d": -2,
+   "sector": "Vegas Malas Sur",
+   "pescadores": 2,
+   "quien": "Matías P.",
+   "estado": "confirmada",
+   "llegada": "08:00",
+   "salida": "19:30",
+   "nota": "",
+   "peces": 3,
+   "informe": "Mucho viento en la tarde."
+  },
+  {
+   "d": -2,
+   "sector": "Sector El Casco",
+   "pescadores": 1,
+   "quien": "Rodrigo M.",
+   "estado": "confirmada",
+   "llegada": "08:00",
+   "salida": "19:30",
+   "nota": "",
+   "peces": 3,
+   "informe": "Buena eclosión a mediodía."
+  },
+  {
+   "d": -1,
+   "sector": "Sector Los Pozones",
+   "pescadores": 2,
+   "quien": "Greyfox Outdoors",
+   "estado": "confirmada",
+   "llegada": "08:00",
+   "salida": "19:30",
+   "nota": "",
+   "operador": "Greyfox Outdoors",
+   "peces": 3,
+   "informe": "Buena eclosión a mediodía."
+  },
+  {
+   "d": -1,
+   "sector": "Sector Las Vegas",
+   "pescadores": 1,
+   "quien": "Andrés y Luis",
+   "estado": "confirmada",
+   "llegada": "08:00",
+   "salida": "19:30",
+   "nota": "",
+   "peces": 2,
+   "informe": "Agua algo turbia después de la lluvia."
+  },
+  {
+   "d": 0,
+   "sector": "Sector Cabecera",
+   "pescadores": 1,
+   "quien": "Flygonia (1 cliente)",
+   "operador": "Flygonia",
+   "estado": "confirmada",
+   "llegada": "06:50",
+   "nota": "Caminata larga, lleva radio."
+  },
+  {
+   "d": 0,
+   "sector": "Sector Las Vegas",
+   "pescadores": 1,
+   "quien": "Juan P.",
+   "estado": "confirmada",
+   "llegada": "06:30",
+   "salida": "13:10",
+   "peces": 3,
+   "informe": "Buena actividad temprano, después mucho viento.",
+   "nota": ""
+  },
+  {
+   "d": 1,
+   "sector": "Sector Cabecera",
+   "pescadores": 1,
+   "quien": "Flygonia (1 cliente)",
+   "operador": "Flygonia",
+   "estado": "pendiente",
+   "m": 12,
+   "nota": "Mismo cliente de hoy, quiere repetir."
+  },
+  {
+   "d": 2,
+   "sector": "Sector El Casco",
+   "pescadores": 1,
+   "quien": "Martín R.",
+   "estado": "pendiente",
+   "m": 58,
+   "nota": "Pescador local, va solo."
+  },
+  {
+   "d": 3,
+   "sector": "Vegas Malas Sur",
+   "pescadores": 2,
+   "quien": "Magallanes Fly Fishing (2 clientes)",
+   "operador": "Magallanes Fly Fishing",
+   "estado": "pendiente",
+   "m": 240,
+   "nota": ""
+  },
+  {
+   "d": 5,
+   "sector": "Sector La Junta",
+   "pescadores": 3,
+   "quien": "Greyfox Outdoors (3 clientes)",
+   "operador": "Greyfox Outdoors",
+   "estado": "pendiente",
+   "m": 610,
+   "nota": "Grupo de EE.UU., día completo."
+  },
+  {
+   "d": 7,
+   "sector": "Sector Recodo Largo",
+   "pescadores": 2,
+   "quien": "Pristine Waters (2 clientes)",
+   "operador": "Pristine Waters",
+   "estado": "pendiente",
+   "m": 1300,
+   "nota": ""
+  },
+  {
+   "d": 1,
+   "sector": "Sector Los Pozones",
+   "pescadores": 2,
+   "quien": "Magallanes Fly Fishing (2 clientes)",
+   "estado": "confirmada",
+   "nota": "",
+   "operador": "Magallanes Fly Fishing"
+  },
+  {
+   "d": 1,
+   "sector": "Sector Recodo Largo",
+   "pescadores": 2,
+   "quien": "Greyfox Outdoors (2 clientes)",
+   "estado": "confirmada",
+   "nota": "",
+   "operador": "Greyfox Outdoors"
+  },
+  {
+   "d": 1,
+   "sector": "Vegas Malas Sur",
+   "pescadores": 2,
+   "quien": "Pristine Waters (2 clientes)",
+   "estado": "confirmada",
+   "nota": "",
+   "operador": "Pristine Waters"
+  },
+  {
+   "d": 2,
+   "sector": "Sector La Junta",
+   "pescadores": 3,
+   "quien": "Pristine Waters (3 clientes)",
+   "estado": "confirmada",
+   "nota": "",
+   "operador": "Pristine Waters"
+  },
+  {
+   "d": 2,
+   "sector": "Sector Cabecera",
+   "pescadores": 1,
+   "quien": "Flygonia (1 cliente)",
+   "estado": "confirmada",
+   "nota": "",
+   "operador": "Flygonia"
+  },
+  {
+   "d": 3,
+   "sector": "Sector Las Vegas",
+   "pescadores": 2,
+   "quien": "Natales Fly Fishing (2 clientes)",
+   "estado": "confirmada",
+   "nota": "",
+   "operador": "Natales Fly Fishing"
+  },
+  {
+   "d": 3,
+   "sector": "Sector Recodo Largo",
+   "pescadores": 1,
+   "quien": "Sebastián y Diego",
+   "estado": "confirmada",
+   "nota": ""
+  },
+  {
+   "d": 4,
+   "sector": "Sector Los Pozones",
+   "pescadores": 2,
+   "quien": "Pristine Waters (2 clientes)",
+   "estado": "confirmada",
+   "nota": "",
+   "operador": "Pristine Waters"
+  },
+  {
+   "d": 4,
+   "sector": "Sector La Junta",
+   "pescadores": 1,
+   "quien": "Ignacio M.",
+   "estado": "confirmada",
+   "nota": ""
+  },
+  {
+   "d": 5,
+   "sector": "Sector El Casco",
+   "pescadores": 2,
+   "quien": "Natales Fly Fishing (2 clientes)",
+   "estado": "confirmada",
+   "nota": "",
+   "operador": "Natales Fly Fishing"
+  },
+  {
+   "d": 5,
+   "sector": "Sector Cabecera",
+   "pescadores": 1,
+   "quien": "Flygonia (1 cliente)",
+   "estado": "confirmada",
+   "nota": "",
+   "operador": "Flygonia"
+  },
+  {
+   "d": 6,
+   "sector": "Sector Recodo Largo",
+   "pescadores": 3,
+   "quien": "Greyfox Outdoors (3 clientes)",
+   "estado": "confirmada",
+   "nota": "",
+   "operador": "Greyfox Outdoors"
+  },
+  {
+   "d": 6,
+   "sector": "Sector Las Vegas",
+   "pescadores": 1,
+   "quien": "Paula R.",
+   "estado": "confirmada",
+   "nota": ""
+  },
+  {
+   "d": 8,
+   "sector": "Sector La Junta",
+   "pescadores": 2,
+   "quien": "Magallanes Fly Fishing (2 clientes)",
+   "estado": "confirmada",
+   "nota": "",
+   "operador": "Magallanes Fly Fishing"
+  },
+  {
+   "d": 8,
+   "sector": "Sector Los Pozones",
+   "pescadores": 2,
+   "quien": "Pristine Waters (2 clientes)",
+   "estado": "confirmada",
+   "nota": "",
+   "operador": "Pristine Waters"
+  },
+  {
+   "d": 9,
+   "sector": "Vegas Malas Sur",
+   "pescadores": 2,
+   "quien": "Natales Fly Fishing (2 clientes)",
+   "estado": "confirmada",
+   "nota": "",
+   "operador": "Natales Fly Fishing"
+  },
+  {
+   "d": 10,
+   "sector": "Sector Recodo Largo",
+   "pescadores": 2,
+   "quien": "Greyfox Outdoors (2 clientes)",
+   "estado": "confirmada",
+   "nota": "",
+   "operador": "Greyfox Outdoors"
+  },
+  {
+   "d": 10,
+   "sector": "Sector Cabecera",
+   "pescadores": 1,
+   "quien": "Flygonia (1 cliente)",
+   "estado": "confirmada",
+   "nota": "",
+   "operador": "Flygonia"
+  },
+  {
+   "d": 11,
+   "sector": "Sector La Junta",
+   "pescadores": 3,
+   "quien": "Pristine Waters (3 clientes)",
+   "estado": "confirmada",
+   "nota": "",
+   "operador": "Pristine Waters"
+  },
+  {
+   "d": 12,
+   "sector": "Sector El Casco",
+   "pescadores": 1,
+   "quien": "Club de pesca local",
+   "estado": "confirmada",
+   "nota": ""
+  },
+  {
+   "d": 13,
+   "sector": "Sector Los Pozones",
+   "pescadores": 2,
+   "quien": "Magallanes Fly Fishing (2 clientes)",
+   "estado": "confirmada",
+   "nota": "",
+   "operador": "Magallanes Fly Fishing"
+  }
+ ],
+ "predios_extra": [
+  "ID_05807"
+ ],
+ "operadores": [
+  {
+   "nombre": "Pristine Waters",
+   "contacto": "[por confirmar]"
+  },
+  {
+   "nombre": "Natales Fly Fishing",
+   "contacto": "[por confirmar]"
+  },
+  {
+   "nombre": "Greyfox Outdoors",
+   "contacto": "[por confirmar]"
+  },
+  {
+   "nombre": "Magallanes Fly Fishing",
+   "contacto": "[por confirmar]"
+  },
+  {
+   "nombre": "Flygonia",
+   "contacto": "[por confirmar]"
+  }
+ ],
+ "notas": [
+  {
+   "m": 45,
+   "tag": "campo",
+   "sector": "Sector El Cajón",
+   "texto": "Ovejas con cría en El Cajón hasta fin de mes. Mantener cerrado."
+  },
+  {
+   "m": 300,
+   "tag": "anglermap",
+   "texto": "Me gustaría que los operadores vean el estado del camino antes de venir."
+  },
+  {
+   "m": 1500,
+   "tag": "operadores",
+   "texto": "Greyfox dejó portón abierto la semana pasada. Recordarles la regla."
+  },
+  {
+   "m": 2900,
+   "tag": "anglermap",
+   "texto": "¿Se puede cobrar distinto en temporada alta (enero-febrero)?"
+  },
+  {
+   "m": 4300,
+   "tag": "campo",
+   "sector": "Vegas Malas Norte",
+   "texto": "Puente de madera del camino a Vegas Malas Norte en mal estado. Ver con el capataz."
+  }
+ ]
+}

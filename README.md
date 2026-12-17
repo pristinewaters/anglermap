@@ -22,6 +22,14 @@ La aplicación se ejecuta como sitio estático desde `index.html`. No requiere i
 - Herramienta de medición de distancia.
 - Catálogo modular para incorporar capas GeoJSON sin reescribir el visor.
 
+## Territory Manager (prototipo de levantamiento)
+
+`territorio.html` es la herramienta para levantar un campo: dibujar el límite, marcar accesos y tramos de río, subir rutas de Wikiloc (GPX o KML), escribir reglas y compartir una vista de solo lectura por enlace.
+
+- Demo: https://pristinewaters.github.io/anglermap/territorio.html
+- Los campos se guardan en el navegador del equipo donde se dibujan. Usa "Guardar respaldo" para no perderlos.
+- El enlace para compartir lleva el levantamiento comprimido dentro de la dirección; no hay servidor ni cuentas todavía.
+
 ## Alcance territorial inicial
 
 Nueve comunas de Magallanes: Punta Arenas, Laguna Blanca, Río Verde, San Gregorio, Natales, Torres del Paine, Porvenir, Primavera y Timaukel. Cabo de Hornos y Antártica están fuera del alcance inicial.
