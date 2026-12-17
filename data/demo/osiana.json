@@ -1,0 +1,386 @@
+{
+ "nombre": "Osiana",
+ "ejemplo": true,
+ "accesos": [
+  {
+   "tipo": "porton",
+   "nombre": "Portón principal",
+   "nota": "Sobre la Y-450. Candado con clave: pedir al administrador el día anterior. Cerrar siempre.",
+   "lat": -52.33875,
+   "lng": -71.49522
+  },
+  {
+   "tipo": "casa",
+   "nombre": "Casco de la estancia",
+   "nota": "Registro de entrada y salida. Avisar al llegar.",
+   "lat": -52.33157,
+   "lng": -71.53599
+  },
+  {
+   "tipo": "estacionamiento",
+   "nombre": "Estacionamiento La Junta",
+   "nota": "Máximo 2 vehículos.",
+   "lat": -52.28112,
+   "lng": -71.54872
+  },
+  {
+   "tipo": "estacionamiento",
+   "nombre": "Estacionamiento Las Vegas",
+   "nota": "Máximo 2 vehículos.",
+   "lat": -52.29408,
+   "lng": -71.56945
+  },
+  {
+   "tipo": "estacionamiento",
+   "nombre": "Estacionamiento El Cajón",
+   "nota": "Máximo 2 vehículos.",
+   "lat": -52.31022,
+   "lng": -71.57681
+  }
+ ],
+ "tramos": [
+  {
+   "nombre": "Sector La Junta",
+   "coords": [
+    [
+     -52.27752,
+     -71.54521
+    ],
+    [
+     -52.27778,
+     -71.54506
+    ],
+    [
+     -52.2785,
+     -71.5456
+    ],
+    [
+     -52.27888,
+     -71.54741
+    ],
+    [
+     -52.28086,
+     -71.54705
+    ],
+    [
+     -52.28305,
+     -71.55493
+    ],
+    [
+     -52.28576,
+     -71.55989
+    ],
+    [
+     -52.28661,
+     -71.56181
+    ],
+    [
+     -52.28736,
+     -71.56127
+    ],
+    [
+     -52.28845,
+     -71.56197
+    ],
+    [
+     -52.28848,
+     -71.56226
+    ]
+   ],
+   "nota": "Pozones profundos bajo el puente viejo. Vadeo fácil en verano. Truchas marrones grandes al atardecer.",
+   "cupo": 3,
+   "abierto": true
+  },
+  {
+   "nombre": "Sector Las Vegas",
+   "coords": [
+    [
+     -52.29087,
+     -71.56424
+    ],
+    [
+     -52.29213,
+     -71.56508
+    ],
+    [
+     -52.29471,
+     -71.57014
+    ],
+    [
+     -52.29551,
+     -71.57024
+    ],
+    [
+     -52.29702,
+     -71.56887
+    ],
+    [
+     -52.29825,
+     -71.57143
+    ],
+    [
+     -52.30021,
+     -71.57212
+    ],
+    [
+     -52.30173,
+     -71.57506
+    ],
+    [
+     -52.3028,
+     -71.57491
+    ],
+    [
+     -52.30379,
+     -71.57887
+    ],
+    [
+     -52.30385,
+     -71.57882
+    ]
+   ],
+   "nota": "Meandros con orillas socavadas. Ideal para seca y terrestres en enero y febrero.",
+   "cupo": 2,
+   "abierto": true
+  },
+  {
+   "nombre": "Sector El Cajón",
+   "coords": [
+    [
+     -52.30635,
+     -71.57716
+    ],
+    [
+     -52.30665,
+     -71.57727
+    ],
+    [
+     -52.30712,
+     -71.57629
+    ],
+    [
+     -52.3079,
+     -71.57655
+    ],
+    [
+     -52.30911,
+     -71.57403
+    ],
+    [
+     -52.31066,
+     -71.57576
+    ],
+    [
+     -52.31253,
+     -71.57481
+    ],
+    [
+     -52.31384,
+     -71.57606
+    ],
+    [
+     -52.31526,
+     -71.57785
+    ],
+    [
+     -52.31604,
+     -71.58362
+    ],
+    [
+     -52.31683,
+     -71.58376
+    ],
+    [
+     -52.31837,
+     -71.58274
+    ],
+    [
+     -52.31967,
+     -71.58349
+    ]
+   ],
+   "nota": "Cerrado por parición hasta el 15 de enero. Acceso solo a pie desde el estacionamiento sur.",
+   "cupo": 2,
+   "abierto": false
+  }
+ ],
+ "caminos": [
+  {
+   "nombre": "Huella a La Junta",
+   "coords": [
+    [
+     -52.33157,
+     -71.53599
+    ],
+    [
+     -52.32549,
+     -71.53551
+    ],
+    [
+     -52.31938,
+     -71.53494
+    ],
+    [
+     -52.31372,
+     -71.53614
+    ],
+    [
+     -52.30774,
+     -71.53606
+    ],
+    [
+     -52.30228,
+     -71.53806
+    ],
+    [
+     -52.29693,
+     -71.54049
+    ],
+    [
+     -52.2914,
+     -71.54222
+    ],
+    [
+     -52.28615,
+     -71.54503
+    ],
+    [
+     -52.28112,
+     -71.54872
+    ]
+   ],
+   "estado": "bueno",
+   "nota": "Ripio en buen estado."
+  },
+  {
+   "nombre": "Camino de Las Vegas",
+   "coords": [
+    [
+     -52.33157,
+     -71.53599
+    ],
+    [
+     -52.32583,
+     -71.53794
+    ],
+    [
+     -52.32083,
+     -71.54072
+    ],
+    [
+     -52.31617,
+     -71.54389
+    ],
+    [
+     -52.311,
+     -71.54649
+    ],
+    [
+     -52.30692,
+     -71.5503
+    ],
+    [
+     -52.30351,
+     -71.55486
+    ],
+    [
+     -52.30042,
+     -71.55978
+    ],
+    [
+     -52.29706,
+     -71.5644
+    ],
+    [
+     -52.29408,
+     -71.56945
+    ]
+   ],
+   "estado": "regular",
+   "nota": "Barro en los primeros 2 km después de lluvia."
+  },
+  {
+   "nombre": "Huella al Cajón",
+   "coords": [
+    [
+     -52.33157,
+     -71.53599
+    ],
+    [
+     -52.32725,
+     -71.53951
+    ],
+    [
+     -52.32435,
+     -71.54377
+    ],
+    [
+     -52.32044,
+     -71.5475
+    ],
+    [
+     -52.3174,
+     -71.55168
+    ],
+    [
+     -52.315,
+     -71.55621
+    ],
+    [
+     -52.31334,
+     -71.56111
+    ],
+    [
+     -52.31245,
+     -71.56642
+    ],
+    [
+     -52.31077,
+     -71.57132
+    ],
+    [
+     -52.31022,
+     -71.57681
+    ]
+   ],
+   "estado": "x4",
+   "nota": "Cruce de estero; solo camionetas 4x4."
+  }
+ ],
+ "reglas": "Solo con reserva confirmada\nCaptura y suelta, anzuelo sin rebaba\nHorario: 7:00 a 21:00\nCerrar todos los portones\nNo hacer fuego\nRegistrar entrada y salida en el casco",
+ "contacto": "Administración Osiana · [teléfono por confirmar]",
+ "reservas": [
+  {
+   "fecha": "2026-12-20",
+   "sector": "Sector La Junta",
+   "pescadores": 2,
+   "quien": "Operador de pesca (2 clientes)",
+   "estado": "pendiente",
+   "nota": "Cliente extranjero, con guía."
+  },
+  {
+   "fecha": "2026-12-21",
+   "sector": "Sector Las Vegas",
+   "pescadores": 2,
+   "quien": "Rodrigo M. (pescador)",
+   "estado": "pendiente",
+   "nota": ""
+  },
+  {
+   "fecha": "2026-12-20",
+   "sector": "Sector La Junta",
+   "pescadores": 1,
+   "quien": "Club de pesca local",
+   "estado": "confirmada",
+   "nota": ""
+  },
+  {
+   "fecha": "2026-12-27",
+   "sector": "Sector El Cajón",
+   "pescadores": 2,
+   "quien": "Ana L. (pescadora)",
+   "estado": "rechazada",
+   "nota": "Sector cerrado por parición."
+  }
+ ]
+}
