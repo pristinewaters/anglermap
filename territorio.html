@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#081521">
+<title>AnglerMap | Territory Manager</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{
+ --bg:#081521;--panel:#0c1c29;--panel2:#112637;--line:#20394b;
+ --text:#edf5f8;--muted:#91a9b8;--cyan:#55d9e8;--gold:#e8bd70;--danger:#e58d7b;
+ --limite:#e8bd70;--acceso:#55d9e8;--tramo:#4fa3ff;--ruta:#f07fb4;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+#map{position:fixed;inset:0;z-index:1;background:#0a1824}
+.leaflet-control-attribution{font-size:9px;background:rgba(8,21,33,.7)!important;color:#8aa!important}
+.leaflet-control-attribution a{color:#9bc!important}
+.leaflet-control-zoom{display:none}
+
+/* Barra superior */
+.top{position:fixed;z-index:1000;top:0;left:0;right:0;display:flex;align-items:center;gap:10px;
+ padding:calc(10px + env(safe-area-inset-top)) 12px 10px;background:linear-gradient(#081521ee,#08152100);pointer-events:none}
+.top>*{pointer-events:auto}
+.brand{display:flex;align-items:center;gap:8px;font-weight:850;letter-spacing:.6px;font-size:15px}
+.brand span{color:var(--cyan)}
+.brand svg{width:30px;height:30px}
+.top .title{font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;text-shadow:0 1px 6px #000}
+.round{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:rgba(12,28,41,.92);border:1px solid var(--line);flex-shrink:0}
+.round svg{width:20px;height:20px}
+.pill{height:42px;padding:0 16px;border-radius:21px;background:rgba(12,28,41,.92);border:1px solid var(--line);font-weight:650;display:flex;align-items:center;gap:7px;flex-shrink:0}
+.pill svg{width:17px;height:17px}
+
+/* Panel inferior */
+.bottom{position:fixed;z-index:1000;left:0;right:0;bottom:0;padding:12px 12px calc(14px + env(safe-area-inset-bottom));
+ display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}
+.bottom>*{pointer-events:auto}
+.card{width:100%;max-width:460px;background:rgba(12,28,41,.96);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 10px 30px #0008}
+.card h2{margin:0 0 4px;font-size:18px}
+.card p{margin:0 0 14px;color:var(--muted);line-height:1.4}
+.primary{width:100%;height:52px;border:0;border-radius:14px;background:var(--cyan);color:#062030;font-weight:800;font-size:16px}
+.primary:disabled{opacity:.4}
+.secondary{height:46px;border-radius:13px;background:var(--panel2);border:1px solid var(--line);font-weight:650;padding:0 16px}
+.danger{color:var(--danger)}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+.hint{background:rgba(12,28,41,.94);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-weight:600;max-width:460px;text-align:center}
+.hint small{display:block;color:var(--muted);font-weight:400;margin-top:2px}
+
+/* Barra de herramientas */
+.tools{display:flex;gap:6px;background:rgba(12,28,41,.96);border:1px solid var(--line);border-radius:20px;padding:7px;box-shadow:0 10px 30px #0008;max-width:100%;overflow-x:auto}
+.tool{width:68px;min-width:62px;height:62px;border:0;border-radius:14px;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:11px;color:#c4d5de}
+.tool:hover{background:var(--panel2)}
+.tool svg{width:22px;height:22px}
+.tool i{width:10px;height:10px;border-radius:50%;display:block}
+
+/* Lista de campos */
+.list{max-height:42dvh;overflow:auto;margin:0 -6px 12px;padding:0 6px}
+.item{width:100%;display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);margin-bottom:8px;text-align:left}
+.item b{display:block;font-size:15px}
+.item small{color:var(--muted)}
+.item .chev{margin-left:auto;color:var(--muted)}
+
+input[type=text],textarea,select{width:100%;background:#0a1a27;border:1px solid var(--line);border-radius:12px;padding:13px;margin-bottom:12px;outline:none}
+input[type=text]:focus,textarea:focus,select:focus{border-color:var(--cyan)}
+textarea{min-height:120px;resize:vertical;line-height:1.4}
+label.lbl{display:block;color:var(--muted);font-size:12px;margin:0 0 6px}
+.seg{display:flex;gap:6px;margin-bottom:12px}
+.seg button{flex:1;height:42px;border-radius:11px;border:1px solid var(--line);background:#0a1a27}
+.seg button.on{border-color:var(--cyan);background:#123447}
+
+/* Vista compartida */
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chip{display:flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:20px;padding:6px 11px;font-size:12px}
+.chip i{width:9px;height:9px;border-radius:50%}
+.rules{white-space:pre-wrap;line-height:1.45;color:#d6e4ea;max-height:28dvh;overflow:auto}
+.foot{color:var(--muted);font-size:11px;margin-top:10px}
+
+.toast{position:fixed;z-index:2000;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);background:#123447;border:1px solid var(--cyan);border-radius:12px;padding:10px 16px;font-weight:600;opacity:0;transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+.hidden{display:none!important}
+
+.pin{width:28px;height:28px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2px solid #062030;display:grid;place-items:center;box-shadow:0 2px 6px #0009}
+.pin span{transform:rotate(45deg);font-weight:800;font-size:12px;color:#062030}
+.vtx{width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid var(--limite)}
+.leaflet-tooltip.lab{background:rgba(8,21,33,.85);color:#fff;border:0;box-shadow:none;font-weight:600;font-size:11px;padding:3px 7px}
+.leaflet-tooltip.lab:before{display:none}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<header class="top" id="top"></header>
+<section class="bottom" id="bottom"></section>
+<div class="toast" id="toast"></div>
+<input type="file" id="fileIn" accept=".gpx,.kml,application/gpx+xml,application/vnd.google-earth.kml+xml" class="hidden">
+<input type="file" id="backupIn" accept=".json,application/json" class="hidden">
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+/* AnglerMap · Territory Manager (prototipo)
+   Herramienta de levantamiento: dibujar el límite del campo, marcar accesos,
+   tramos de río y rutas de Wikiloc, escribir reglas y compartir una vista de
+   solo lectura por enlace. Los datos se guardan en este navegador; el enlace
+   para compartir lleva los datos comprimidos dentro de la misma dirección. */
+
+const STORE="anglermap_tm_v1";
+const COLORS={limite:"#e8bd70",acceso:"#55d9e8",tramo:"#4fa3ff",ruta:"#f07fb4"};
+const ACCESS_TYPES={porton:"Portón",estacionamiento:"Estacionamiento",casa:"Casa / contacto",punto:"Punto"};
+const ACCESS_LETTER={porton:"P",estacionamiento:"E",casa:"C",punto:"•"};
+
+const ICON={
+ back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+ share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 002 2h10a2 2 0 002-2v-5"/></svg>',
+ limite:'<svg viewBox="0 0 24 24" fill="none" stroke="#e8bd70" stroke-width="2" stroke-linejoin="round"><path d="M4 7l6-3 9 4-2 11-11 1z"/></svg>',
+ acceso:'<svg viewBox="0 0 24 24" fill="none" stroke="#55d9e8" stroke-width="2" stroke-linejoin="round"><path d="M12 21s-6-6.2-6-11a6 6 0 0112 0c0 4.8-6 11-6 11z"/><circle cx="12" cy="10" r="2"/></svg>',
+ tramo:'<svg viewBox="0 0 24 24" fill="none" stroke="#4fa3ff" stroke-width="2.2" stroke-linecap="round"><path d="M3 17c3-1 4-6 8-6s4 4 7 3 3-4 3-4"/></svg>',
+ ruta:'<svg viewBox="0 0 24 24" fill="none" stroke="#f07fb4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M4 14v4a2 2 0 002 2h12a2 2 0 002-2v-4"/></svg>',
+ reglas:'<svg viewBox="0 0 24 24" fill="none" stroke="#c4d5de" stroke-width="2" stroke-linecap="round"><path d="M7 4h10a1 1 0 011 1v15l-6-3-6 3V5a1 1 0 011-1z"/></svg>',
+ locate:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>',
+ more:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>'
+};
+const LOGO='<svg viewBox="0 0 64 64" fill="none"><path d="M5 52 27 10l12 21 8-13 12 34H5Z" stroke="#55d9e8" stroke-width="3" stroke-linejoin="round"/><path d="M14 48c9-3 12-13 20-13 6 0 9 7 17 5" stroke="#e8bd70" stroke-width="3" stroke-linecap="round"/></svg>';
+
+/* ---------- Mapa ---------- */
+const map=L.map("map",{zoomControl:false,attributionControl:true}).setView([-52.6,-71.2],7);
+L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,attribution:"Imagen © Esri"}).addTo(map);
+L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,opacity:.8}).addTo(map);
+const layer=L.layerGroup().addTo(map);
+const draftLayer=L.layerGroup().addTo(map);
+
+/* ---------- Datos ---------- */
+let db=load();
+let current=null;      // campo abierto
+let mode=null;         // modo de dibujo
+let draft=[];          // puntos en dibujo
+let readOnly=false;
+
+function load(){try{return JSON.parse(localStorage.getItem(STORE))||{campos:[]}}catch(e){return{campos:[]}}}
+function save(){localStorage.setItem(STORE,JSON.stringify(db))}
+function uid(){return Math.random().toString(36).slice(2,9)}
+function r5(n){return Math.round(n*1e5)/1e5}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2600)}
+const $top=document.getElementById("top"),$bottom=document.getElementById("bottom");
+
+/* Geometría: superficie (ha) y largo (km) */
+function areaHa(pts){
+ if(!pts||pts.length<3)return 0;
+ const R=6378137,rad=Math.PI/180;let s=0;
+ for(let i=0;i<pts.length;i++){const[a1,o1]=pts[i],[a2,o2]=pts[(i+1)%pts.length];s+=(o2-o1)*rad*(2+Math.sin(a1*rad)+Math.sin(a2*rad))}
+ return Math.abs(s*R*R/2)/10000;
+}
+function lengthKm(pts){let d=0;for(let i=1;i<pts.length;i++)d+=map.distance(pts[i-1],pts[i]);return d/1000}
+function fmtHa(h){return h>=100?Math.round(h).toLocaleString("es-CL")+" ha":h.toLocaleString("es-CL",{maximumFractionDigits:1})+" ha"}
+function fmtKm(k){return k.toLocaleString("es-CL",{maximumFractionDigits:k<10?2:1})+" km"}
+
+/* Simplificación de rutas (Douglas-Peucker, tolerancia en metros) */
+function simplify(pts,tolM){
+ if(pts.length<3)return pts;
+ const p=pts.map(([la,lo])=>[lo*111320*Math.cos(la*Math.PI/180),la*110540]);
+ const keep=new Uint8Array(pts.length);keep[0]=keep[pts.length-1]=1;
+ const st=[[0,pts.length-1]];
+ while(st.length){const[a,b]=st.pop();let md=0,mi=-1;
+  const[ax,ay]=p[a],[bx,by]=p[b],dx=bx-ax,dy=by-ay,L2=dx*dx+dy*dy;
+  for(let i=a+1;i<b;i++){const[x,y]=p[i];let t=L2?((x-ax)*dx+(y-ay)*dy)/L2:0;t=Math.max(0,Math.min(1,t));
+   const ex=ax+t*dx-x,ey=ay+t*dy-y,d=Math.sqrt(ex*ex+ey*ey);if(d>md){md=d;mi=i}}
+  if(md>tolM){keep[mi]=1;st.push([a,mi],[mi,b])}}
+ return pts.filter((_,i)=>keep[i]);
+}
+
+/* ---------- Dibujo en el mapa ---------- */
+function pinIcon(tipo){return L.divIcon({className:"",iconSize:[28,28],iconAnchor:[14,28],
+ html:`<div class="pin" style="background:${COLORS.acceso}"><span>${ACCESS_LETTER[tipo]||"•"}</span></div>`})}
+
+function render(fit){
+ layer.clearLayers();
+ if(!current)return;
+ const c=current,bounds=[];
+ if(c.limite&&c.limite.length>2){
+  const pg=L.polygon(c.limite,{color:COLORS.limite,weight:3,fillOpacity:.08,dashArray:"8 6"}).addTo(layer);
+  if(!readOnly)pg.on("click",e=>{if(!mode){L.DomEvent.stop(e);openLimite()}});
+  bounds.push(...c.limite);
+ }
+ c.rutas.forEach(r=>{
+  const pl=L.polyline(r.coords,{color:COLORS.ruta,weight:3,opacity:.9,dashArray:"2 7",lineCap:"round"}).addTo(layer);
+  pl.bindTooltip(esc(r.nombre),{sticky:true,className:"lab"});
+  if(!readOnly)pl.on("click",e=>{if(!mode){L.DomEvent.stop(e);openRuta(r)}});
+  bounds.push(...r.coords);
+ });
+ c.tramos.forEach(t=>{
+  const pl=L.polyline(t.coords,{color:COLORS.tramo,weight:6,opacity:.95,lineCap:"round"}).addTo(layer);
+  pl.bindTooltip(esc(t.nombre),{permanent:true,direction:"center",className:"lab"});
+  if(!readOnly)pl.on("click",e=>{if(!mode){L.DomEvent.stop(e);openTramo(t)}});
+  else pl.on("click",()=>showInfo(t.nombre,t.nota,"Tramo · "+fmtKm(lengthKm(t.coords))));
+  bounds.push(...t.coords);
+ });
+ c.accesos.forEach(a=>{
+  const m=L.marker([a.lat,a.lng],{icon:pinIcon(a.tipo)}).addTo(layer);
+  m.bindTooltip(esc(a.nombre||ACCESS_TYPES[a.tipo]),{direction:"top",offset:[0,-26],className:"lab"});
+  m.on("click",e=>{if(mode)return;L.DomEvent.stop(e);readOnly?showInfo(a.nombre||ACCESS_TYPES[a.tipo],a.nota,ACCESS_TYPES[a.tipo]):openAcceso(a)});
+  bounds.push([a.lat,a.lng]);
+ });
+ if(fit&&bounds.length)map.fitBounds(bounds,{padding:[60,60],maxZoom:16});
+}
+
+function renderDraft(){
+ draftLayer.clearLayers();
+ if(!draft.length)return;
+ const col=COLORS[mode];
+ if(mode==="limite"&&draft.length>2)L.polygon(draft,{color:col,weight:3,fillOpacity:.12}).addTo(draftLayer);
+ else L.polyline(draft,{color:col,weight:mode==="tramo"?6:3}).addTo(draftLayer);
+ draft.forEach(p=>L.marker(p,{icon:L.divIcon({className:"",html:`<div class="vtx" style="border-color:${col}"></div>`,iconSize:[12,12],iconAnchor:[6,6]}),interactive:false}).addTo(draftLayer));
+}
+
+map.on("click",e=>{
+ if(!mode||readOnly)return;
+ const p=[r5(e.latlng.lat),r5(e.latlng.lng)];
+ if(mode==="acceso"){mode=null;newAcceso(p);return}
+ draft.push(p);renderDraft();drawBar();
+});
+
+/* ---------- Pantallas ---------- */
+function setTop(html){$top.innerHTML=html}
+function setBottom(html){$bottom.innerHTML=html}
+
+function screenHome(){
+ current=null;mode=null;draft=[];render();draftLayer.clearLayers();
+ history.replaceState(null,"",location.pathname);
+ setTop(`<div class="brand">${LOGO}ANGLER<span>MAP</span></div>`);
+ const list=db.campos.slice().sort((a,b)=>b.editado-a.editado);
+ if(!list.length){
+  setBottom(`<div class="card"><h2>Levanta tu primer campo</h2><p>Dibuja el límite, marca accesos y tramos, sube tus rutas de Wikiloc y comparte el mapa con el dueño.</p><button class="primary" id="new">Nuevo campo</button></div>`);
+ }else{
+  setBottom(`<div class="card"><h2>Mis campos</h2><div class="list">${list.map(c=>`<button class="item" data-id="${c.id}"><div><b>${esc(c.nombre)}</b><small>${summary(c)}</small></div><span class="chev">›</span></button>`).join("")}</div>
+  <button class="primary" id="new">Nuevo campo</button>
+  <div class="row" style="margin-top:8px"><button class="secondary" id="bk">Guardar respaldo</button><button class="secondary" id="rs">Recuperar respaldo</button></div></div>`);
+  $bottom.querySelectorAll(".item").forEach(b=>b.onclick=()=>openCampo(b.dataset.id));
+  document.getElementById("bk").onclick=backup;
+  document.getElementById("rs").onclick=()=>document.getElementById("backupIn").click();
+ }
+ document.getElementById("new").onclick=screenNew;
+ map.setView([-52.6,-71.2],7);
+}
+
+function summary(c){
+ const p=[];if(c.limite)p.push(fmtHa(areaHa(c.limite)));
+ if(c.accesos.length)p.push(c.accesos.length+" acceso"+(c.accesos.length>1?"s":""));
+ if(c.tramos.length)p.push(c.tramos.length+" tramo"+(c.tramos.length>1?"s":""));
+ if(c.rutas.length)p.push(c.rutas.length+" ruta"+(c.rutas.length>1?"s":""));
+ return p.join(" · ")||"Sin levantar";
+}
+
+function screenNew(){
+ setTop(`<button class="round" id="bk">${ICON.back}</button><div class="title">Nuevo campo</div>`);
+ setBottom(`<div class="card"><h2>¿Cómo se llama el campo?</h2><p>Puedes cambiarlo después.</p><input type="text" id="nm" placeholder="Ej: Estancia ..." maxlength="80"><button class="primary" id="ok" disabled>Crear</button></div>`);
+ const nm=document.getElementById("nm"),ok=document.getElementById("ok");
+ nm.focus();nm.oninput=()=>ok.disabled=!nm.value.trim();
+ nm.onkeydown=e=>{if(e.key==="Enter"&&nm.value.trim())ok.click()};
+ ok.onclick=()=>{const c={id:uid(),nombre:nm.value.trim(),creado:Date.now(),editado:Date.now(),limite:null,accesos:[],tramos:[],rutas:[],reglas:"",contacto:""};
+  db.campos.push(c);save();openCampo(c.id)};
+ document.getElementById("bk").onclick=screenHome;
+}
+
+function openCampo(id){
+ current=db.campos.find(c=>c.id===id);if(!current)return screenHome();
+ mode=null;draft=[];render(true);screenEditor();
+}
+function touch(){current.editado=Date.now();save();render()}
+
+function screenEditor(){
+ mode=null;draft=[];draftLayer.clearLayers();
+ setTop(`<button class="round" id="bk">${ICON.back}</button><div class="title">${esc(current.nombre)}</div><button class="round" id="loc" title="Mi ubicación">${ICON.locate}</button><button class="pill" id="sh">${ICON.share}Compartir</button>`);
+ document.getElementById("bk").onclick=screenHome;
+ document.getElementById("sh").onclick=screenShare;
+ document.getElementById("loc").onclick=locate;
+ if(!current.limite){
+  setBottom(`<div class="card"><h2>Dibuja el límite del campo</h2><p>Acerca el mapa al campo y toca cada esquina del terreno.</p><button class="primary" id="go">Dibujar límite</button>
+  <button class="secondary" style="width:100%;margin-top:8px" id="skip">Empezar con una ruta de Wikiloc</button></div>`);
+  document.getElementById("go").onclick=()=>startDraw("limite");
+  document.getElementById("skip").onclick=()=>pickFile();
+  return;
+ }
+ setBottom(`<div class="tools">
+  <button class="tool" id="t-acc">${ICON.acceso}Acceso</button>
+  <button class="tool" id="t-tra">${ICON.tramo}Tramo</button>
+  <button class="tool" id="t-rut">${ICON.ruta}Wikiloc</button>
+  <button class="tool" id="t-reg">${ICON.reglas}Reglas</button>
+  <button class="tool" id="t-mas">${ICON.more}Campo</button></div>`);
+ document.getElementById("t-acc").onclick=()=>startDraw("acceso");
+ document.getElementById("t-tra").onclick=()=>startDraw("tramo");
+ document.getElementById("t-rut").onclick=pickFile;
+ document.getElementById("t-reg").onclick=screenReglas;
+ document.getElementById("t-mas").onclick=screenCampo;
+}
+
+function startDraw(m){
+ mode=m;draft=[];renderDraft();
+ if(m==="limite"&&map.getZoom()<11)toast("Acerca el mapa a tu campo antes de empezar");
+ drawBar();
+}
+function drawBar(){
+ const txt={limite:["Toca cada esquina del campo","Sigue el borde en orden. Mínimo 3 puntos."],
+  tramo:["Toca a lo largo del río","Desde donde empieza hasta donde termina el tramo."],
+  acceso:["Toca donde está el acceso","Portón, estacionamiento o casa."]}[mode];
+ const need=mode==="limite"?3:2;
+ setTop(`<button class="round" id="cx">${ICON.back}</button><div class="title">${mode==="limite"?"Límite del campo":mode==="tramo"?"Nuevo tramo":"Nuevo acceso"}</div>`);
+ document.getElementById("cx").onclick=cancelDraw;
+ if(mode==="acceso"){setBottom(`<div class="hint">${txt[0]}<small>${txt[1]}</small></div><button class="secondary" id="cx2">Cancelar</button>`);
+  document.getElementById("cx2").onclick=cancelDraw;return}
+ let extra="";
+ if(mode==="limite"&&draft.length>2)extra=" · "+fmtHa(areaHa(draft));
+ if(mode==="tramo"&&draft.length>1)extra=" · "+fmtKm(lengthKm(draft));
+ setBottom(`<div class="hint">${txt[0]}<small>${draft.length?draft.length+" punto"+(draft.length>1?"s":"")+extra:txt[1]}</small></div>
+  <div class="card" style="padding:10px"><div class="row"><button class="secondary" id="un" ${draft.length?"":"disabled"}>Deshacer</button><button class="primary" id="ok" style="height:46px" ${draft.length>=need?"":"disabled"}>Listo</button></div></div>`);
+ document.getElementById("un").onclick=()=>{draft.pop();renderDraft();drawBar()};
+ document.getElementById("ok").onclick=finishDraw;
+}
+function cancelDraw(){mode=null;draft=[];draftLayer.clearLayers();screenEditor()}
+function finishDraw(){
+ const pts=draft.slice(),m=mode;mode=null;draft=[];draftLayer.clearLayers();
+ if(m==="limite"){current.limite=pts;touch();toast("Límite guardado: "+fmtHa(areaHa(pts)));screenEditor()}
+ if(m==="tramo"){const t={id:uid(),nombre:"Tramo "+(current.tramos.length+1),coords:pts,nota:""};current.tramos.push(t);touch();openTramo(t,true)}
+}
+
+/* Hojas de edición */
+function sheet(title,body,onSave,onDelete){
+ setTop(`<button class="round" id="bk">${ICON.back}</button><div class="title">${esc(current.nombre)}</div>`);
+ setBottom(`<div class="card"><h2>${title}</h2>${body}<button class="primary" id="sv">Guardar</button>${onDelete?'<button class="secondary danger" style="width:100%;margin-top:8px" id="dl">Borrar</button>':""}</div>`);
+ document.getElementById("bk").onclick=()=>{render();screenEditor()};
+ document.getElementById("sv").onclick=()=>{onSave();touch();screenEditor()};
+ if(onDelete)document.getElementById("dl").onclick=()=>{if(confirm("¿Borrar este elemento?")){onDelete();touch();screenEditor()}};
+}
+function newAcceso(p){
+ const a={id:uid(),tipo:"porton",nombre:"",nota:"",lat:p[0],lng:p[1]};
+ current.accesos.push(a);touch();openAcceso(a,true);
+}
+function openAcceso(a,isNew){
+ sheet(isNew?"Nuevo acceso":"Acceso",`
+  <div class="seg" id="tp">${Object.entries(ACCESS_TYPES).map(([k,v])=>`<button data-k="${k}" class="${a.tipo===k?"on":""}">${v}</button>`).join("")}</div>
+  <input type="text" id="an" placeholder="Nombre (opcional)" value="${esc(a.nombre)}" maxlength="60">
+  <textarea id="ao" placeholder="Nota: candado, a quién avisar, estado del camino..." style="min-height:80px">${esc(a.nota)}</textarea>`,
+  ()=>{a.nombre=document.getElementById("an").value.trim();a.nota=document.getElementById("ao").value.trim();a.tipo=document.querySelector("#tp .on").dataset.k},
+  ()=>{current.accesos=current.accesos.filter(x=>x!==a)});
+ document.querySelectorAll("#tp button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#tp button").forEach(x=>x.classList.remove("on"));b.classList.add("on")});
+ map.panTo([a.lat,a.lng]);
+}
+function openTramo(t,isNew){
+ sheet((isNew?"Nuevo tramo":"Tramo")+" · "+fmtKm(lengthKm(t.coords)),`
+  <input type="text" id="tn" placeholder="Nombre del tramo" value="${esc(t.nombre)}" maxlength="60">
+  <textarea id="to" placeholder="Nota: especies, mejor época, vadeo..." style="min-height:80px">${esc(t.nota)}</textarea>`,
+  ()=>{t.nombre=document.getElementById("tn").value.trim()||"Tramo";t.nota=document.getElementById("to").value.trim()},
+  ()=>{current.tramos=current.tramos.filter(x=>x!==t)});
+}
+function openRuta(r){
+ sheet("Ruta · "+fmtKm(lengthKm(r.coords)),`<input type="text" id="rn" value="${esc(r.nombre)}" maxlength="80">`,
+  ()=>{r.nombre=document.getElementById("rn").value.trim()||"Ruta"},
+  ()=>{current.rutas=current.rutas.filter(x=>x!==r)});
+}
+function openLimite(){
+ sheet("Límite · "+fmtHa(areaHa(current.limite)),`<p>Para corregirlo, bórralo y vuelve a dibujarlo.</p>`,()=>{},()=>{current.limite=null});
+}
+function screenReglas(){
+ sheet("Reglas del campo",`<p>Pocas líneas. Es lo primero que leerá quien reciba el mapa.</p>
+  <textarea id="rg" placeholder="Ej:&#10;Solo con aviso previo&#10;Captura y suelta&#10;Cerrar portones&#10;Horario: 8 a 20 h">${esc(current.reglas)}</textarea>
+  <label class="lbl">Contacto para pedir permiso</label><input type="text" id="ct" placeholder="Nombre y teléfono" value="${esc(current.contacto)}" maxlength="100">`,
+  ()=>{current.reglas=document.getElementById("rg").value.trim();current.contacto=document.getElementById("ct").value.trim()});
+}
+function screenCampo(){
+ sheet("Datos del campo",`<label class="lbl">Nombre</label><input type="text" id="cn" value="${esc(current.nombre)}" maxlength="80">
+  <p>${summary(current)}</p>`,
+  ()=>{current.nombre=document.getElementById("cn").value.trim()||current.nombre},
+  null);
+ const b=document.createElement("button");b.className="secondary danger";b.style.cssText="width:100%;margin-top:8px";b.textContent="Borrar campo completo";
+ b.onclick=()=>{if(confirm("¿Borrar "+current.nombre+" y todo su levantamiento? No se puede deshacer.")){db.campos=db.campos.filter(c=>c!==current);save();screenHome()}};
+ $bottom.querySelector(".card").appendChild(b);
+}
+
+/* ---------- Rutas de Wikiloc (GPX / KML) ---------- */
+function pickFile(){document.getElementById("fileIn").click()}
+document.getElementById("fileIn").onchange=async e=>{
+ const f=e.target.files[0];e.target.value="";if(!f)return;
+ try{
+  const txt=await f.text(),{lines,points}=parseTrack(txt,f.name);
+  if(!lines.length&&!points.length)throw new Error("vacío");
+  const base=f.name.replace(/\.(gpx|kml)$/i,"");
+  lines.forEach((ln,i)=>current.rutas.push({id:uid(),nombre:lines.length>1?base+" "+(i+1):base,coords:simplify(ln,4).map(([a,b])=>[r5(a),r5(b)])}));
+  points.forEach(p=>current.accesos.push({id:uid(),tipo:"punto",nombre:p.name||"",nota:"",lat:r5(p.lat),lng:r5(p.lng)}));
+  touch();render(true);
+  toast(`Ruta agregada${points.length?" con "+points.length+" punto"+(points.length>1?"s":""):""}`);
+  screenEditor();
+ }catch(err){toast("No pudimos leer ese archivo. Descárgalo desde Wikiloc como GPX o KML.")}
+};
+function parseTrack(txt,name){
+ const xml=new DOMParser().parseFromString(txt,"application/xml");
+ if(xml.querySelector("parsererror"))throw new Error("xml");
+ const lines=[],points=[];
+ const byTag=(el,t)=>Array.from(el.getElementsByTagName(t));
+ if(/\.kml$/i.test(name)||byTag(xml,"kml").length){
+  byTag(xml,"LineString").concat(byTag(xml,"gx:Track")).forEach(ls=>{
+   const co=byTag(ls,"coordinates")[0];
+   if(co){const pts=co.textContent.trim().split(/\s+/).map(s=>s.split(",").map(Number)).filter(a=>!isNaN(a[0])&&!isNaN(a[1])).map(([lo,la])=>[la,lo]);if(pts.length>1)lines.push(pts)}
+   else{const pts=byTag(ls,"gx:coord").map(c=>c.textContent.trim().split(/\s+/).map(Number)).map(([lo,la])=>[la,lo]);if(pts.length>1)lines.push(pts)}
+  });
+  byTag(xml,"Placemark").forEach(pm=>{const pt=byTag(pm,"Point")[0];if(!pt)return;
+   const[lo,la]=byTag(pt,"coordinates")[0].textContent.trim().split(",").map(Number);
+   const nm=byTag(pm,"name")[0];points.push({lat:la,lng:lo,name:nm?nm.textContent.trim():""})});
+ }else{
+  byTag(xml,"trkseg").concat(byTag(xml,"rte")).forEach(seg=>{
+   const pts=byTag(seg,"trkpt").concat(byTag(seg,"rtept")).map(p=>[+p.getAttribute("lat"),+p.getAttribute("lon")]);
+   if(pts.length>1)lines.push(pts)});
+  byTag(xml,"wpt").forEach(w=>{const nm=byTag(w,"name")[0];points.push({lat:+w.getAttribute("lat"),lng:+w.getAttribute("lon"),name:nm?nm.textContent.trim():""})});
+ }
+ return{lines,points};
+}
+
+/* ---------- Respaldo ---------- */
+function backup(){
+ const blob=new Blob([JSON.stringify(db,null,1)],{type:"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+ a.download="anglermap-respaldo-"+new Date().toISOString().slice(0,10)+".json";a.click();
+ toast("Respaldo descargado. Guárdalo en tu Drive o correo.");
+}
+document.getElementById("backupIn").onchange=async e=>{
+ const f=e.target.files[0];e.target.value="";if(!f)return;
+ try{const d=JSON.parse(await f.text());if(!Array.isArray(d.campos))throw 0;
+  let n=0;d.campos.forEach(c=>{const i=db.campos.findIndex(x=>x.id===c.id);if(i>=0)db.campos[i]=c;else db.campos.push(c);n++});
+  save();toast(n+" campo"+(n>1?"s":"")+" recuperado"+(n>1?"s":""));screenHome();
+ }catch(err){toast("Ese archivo no es un respaldo de AnglerMap")}
+};
+
+/* ---------- Compartir (enlace de solo lectura) ---------- */
+async function pack(obj){
+ const bytes=new TextEncoder().encode(JSON.stringify(obj));
+ const cs=new Blob([bytes]).stream().pipeThrough(new CompressionStream("deflate-raw"));
+ const buf=new Uint8Array(await new Response(cs).arrayBuffer());
+ let s="";buf.forEach(b=>s+=String.fromCharCode(b));
+ return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+async function unpack(str){
+ const bin=atob(str.replace(/-/g,"+").replace(/_/g,"/"));
+ const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));
+ const ds=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+ return JSON.parse(await new Response(ds).text());
+}
+async function screenShare(){
+ const c=current;
+ const data={v:1,n:c.nombre,l:c.limite,a:c.accesos.map(a=>[a.lat,a.lng,a.tipo,a.nombre,a.nota]),
+  t:c.tramos.map(t=>[t.nombre,t.coords,t.nota]),r:c.rutas.map(r=>[r.nombre,r.coords]),g:c.reglas,k:c.contacto};
+ let url;
+ try{url=location.origin+location.pathname+"#ver="+await pack(data)}catch(e){toast("Tu navegador no permite crear el enlace. Prueba con Chrome o Safari actualizado.");return}
+ setTop(`<button class="round" id="bk">${ICON.back}</button><div class="title">Compartir</div>`);
+ setBottom(`<div class="card"><h2>Enlace de solo lectura</h2>
+  <p>Quien tenga este enlace verá el mapa del campo, pero no podrá cambiarlo. Envíalo solo a quien el dueño autorice.</p>
+  <button class="primary" id="cp">Copiar enlace</button>
+  <div class="row" style="margin-top:8px"><button class="secondary" id="pv">Ver como el dueño</button>${navigator.share?'<button class="secondary" id="ns">Enviar…</button>':""}</div>
+  <p class="foot">Si cambias el levantamiento, vuelve a copiar el enlace: el anterior queda con la versión antigua.</p></div>`);
+ document.getElementById("bk").onclick=screenEditor;
+ document.getElementById("cp").onclick=async()=>{try{await navigator.clipboard.writeText(url);toast("Enlace copiado")}catch(e){prompt("Copia este enlace:",url)}};
+ document.getElementById("pv").onclick=()=>window.open(url,"_blank");
+ const ns=document.getElementById("ns");if(ns)ns.onclick=()=>navigator.share({title:c.nombre+" · AnglerMap",url}).catch(()=>{});
+}
+
+/* Vista del dueño */
+async function screenView(str){
+ readOnly=true;
+ let d;try{d=await unpack(str)}catch(e){setBottom(`<div class="card"><h2>Enlace incompleto</h2><p>Pide que te lo envíen de nuevo.</p></div>`);return}
+ current={nombre:d.n,limite:d.l,accesos:(d.a||[]).map(([lat,lng,tipo,nombre,nota])=>({lat,lng,tipo,nombre,nota})),
+  tramos:(d.t||[]).map(([nombre,coords,nota])=>({nombre,coords,nota})),rutas:(d.r||[]).map(([nombre,coords])=>({nombre,coords})),reglas:d.g||"",contacto:d.k||""};
+ document.title=current.nombre+" · AnglerMap";
+ render(true);viewHome();
+}
+function viewHome(){
+ const c=current;
+ setTop(`<div class="brand">${LOGO}</div><div class="title">${esc(c.nombre)}</div><button class="round" id="loc" title="Mi ubicación">${ICON.locate}</button>`);
+ document.getElementById("loc").onclick=locate;
+ const chips=[];
+ if(c.limite)chips.push(`<span class="chip"><i style="background:${COLORS.limite}"></i>${fmtHa(areaHa(c.limite))}</span>`);
+ if(c.accesos.length)chips.push(`<span class="chip"><i style="background:${COLORS.acceso}"></i>${c.accesos.length} acceso${c.accesos.length>1?"s":""}</span>`);
+ if(c.tramos.length)chips.push(`<span class="chip"><i style="background:${COLORS.tramo}"></i>${c.tramos.length} tramo${c.tramos.length>1?"s":""}</span>`);
+ if(c.rutas.length)chips.push(`<span class="chip"><i style="background:${COLORS.ruta}"></i>${c.rutas.length} ruta${c.rutas.length>1?"s":""}</span>`);
+ setBottom(`<div class="card"><div class="chips">${chips.join("")}</div>
+  ${c.reglas?`<h2>Reglas</h2><div class="rules">${esc(c.reglas)}</div>`:""}
+  ${c.contacto?`<p style="margin:10px 0 0"><b>Permisos:</b> ${esc(c.contacto)}</p>`:""}
+  <div class="foot">Levantamiento territorial · AnglerMap</div></div>`);
+}
+function showInfo(title,nota,sub){
+ setBottom(`<div class="card"><h2>${esc(title)}</h2><p>${esc(sub)}</p>${nota?`<div class="rules">${esc(nota)}</div>`:""}<button class="secondary" style="width:100%;margin-top:12px" id="cl">Volver</button></div>`);
+ document.getElementById("cl").onclick=viewHome;
+}
+
+/* Ubicación */
+let meMarker=null;
+function locate(){
+ if(!navigator.geolocation)return toast("Tu equipo no entrega ubicación");
+ navigator.geolocation.getCurrentPosition(p=>{
+  const ll=[p.coords.latitude,p.coords.longitude];
+  if(meMarker)meMarker.setLatLng(ll);else meMarker=L.circleMarker(ll,{radius:8,color:"#fff",weight:3,fillColor:"#2f8cff",fillOpacity:1}).addTo(map);
+  map.setView(ll,Math.max(map.getZoom(),15));
+ },()=>toast("No pudimos obtener tu ubicación"),{enableHighAccuracy:true,timeout:10000});
+}
+
+/* Inicio */
+const m=location.hash.match(/^#ver=(.+)$/);
+if(m)screenView(m[1]);else screenHome();
+</script>
+</body>
+</html>
